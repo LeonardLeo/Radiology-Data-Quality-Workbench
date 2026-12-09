@@ -46,6 +46,8 @@ def audit(root: Path, manifest: list[dict], preview_dir: Path | None = None, nea
     if not isinstance(manifest, list) or len(manifest) > MAX_RECORDS:
         raise ValueError("Expected a list with at most 500 records")
     root = Path(root).resolve()
+    if any(not isinstance(r, dict) for r in manifest):
+        raise ValueError("Each manifest entry must be an object")
     ids = [r.get("id") for r in manifest]
     if any(not isinstance(i, str) or not i or len(i) > 80 for i in ids) or len(set(ids)) != len(ids):
         raise ValueError("Unique nonempty record identifiers required")
@@ -81,6 +83,8 @@ def audit(root: Path, manifest: list[dict], preview_dir: Path | None = None, nea
             add("decode_failed", [rid], {"status": "not decoded"})
         f = row["features"]
         fp = [f["sha256"]] if f else []
+        # Include manifest context so a changed report or declared view cannot inherit a stale review.
+        fp.append(hashlib.sha256(json.dumps(r, sort_keys=True, ensure_ascii=True, separators=(",", ":")).encode()).hexdigest())
         if not view:
             add("missing_view", [rid], {"manifest_view": "unknown"}, fp)
         report = r.get("report")

@@ -2,6 +2,9 @@
 const $ = id => document.getElementById(id);
 let data, selected, history = [];
 let invert = false, zoom = false, saving = false;
+const drafts = new Map();
+let shown;
+function retainDraft(){if(!shown||saving)return;const form=new FormData($("review-form"));drafts.set(shown,{decision:form.get("decision"),note:form.get("note")});}
 const el = (tag, text, cls) => {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = String(text);
@@ -49,8 +52,9 @@ function queue() {
   $("position").textContent=selected?(list.findIndex(f=>f.id===selected)+1)+" of "+list.length:"No selection";
 }
 function render() {
-  metrics();queue();
+  retainDraft();metrics();queue();
   const f=data.findings.find(x=>x.id===selected);
+  shown=f?.id;
   for(const id of ["selection","film","features","evidence","history"])clear($(id));
   $("feedback").textContent="";
   $("review-form").reset();
@@ -75,7 +79,7 @@ function render() {
   }
   for(const [key,value] of Object.entries(f.evidence))kv($("evidence"),words(key),value);
   $("rule-note").textContent="Automated screening observation, not a confirmed discrepancy. Review the displayed evidence before assigning a disposition.";
-  const decision=data.decisions[f.id];
+  const decision=drafts.get(f.id)||data.decisions[f.id];
   if(decision){for(const r of $("review-form").elements.decision)r.checked=r.value===decision.decision;$("note").value=decision.note;}
   for(const row of history.filter(h=>h.finding===f.id).reverse()){
     const entry=el("div",undefined,"history-row");
@@ -108,9 +112,9 @@ $("review-form").addEventListener("submit",async e=>{
   try{
     const r=await fetch("/api/decisions/"+encodeURIComponent(f),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
     const result=await r.json();
-    if(r.status===409){await refresh();render();throw Error("A newer decision exists. Review the latest revision before saving.");}
+    if(r.status===409){drafts.delete(f);await refresh();render();throw Error("A newer decision exists. Review the latest revision before saving.");}
     if(!r.ok)throw Error(result.error||"Save failed");
-    await refresh();render();$("feedback").textContent="Decision saved · revision "+result.revision;
+    drafts.delete(f);await refresh();render();$("feedback").textContent="Decision saved · revision "+result.revision;
   }catch(error){$("feedback").textContent=error.message;}
   finally{saving=false;$("save").disabled=!selected;for(const control of $("review-form").querySelectorAll("input,textarea"))control.disabled=!selected;}
 });

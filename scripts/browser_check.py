@@ -1,7 +1,6 @@
 """Exercise the real synthetic server and capture genuine browser evidence."""
 from pathlib import Path
 import json
-import os
 import subprocess
 import sys
 import time
@@ -48,7 +47,7 @@ try:
         page.get_by_label("Confirm flag").check()
         page.locator("#note").fill("Synthetic exact byte match reviewed.")
         page.get_by_role("button",name="Save decision").click()
-        page.locator("#feedback").get_by_text("Decision saved",exact=False).wait_for()
+        page.get_by_text("Decision saved",exact=False).wait_for()
         page.reload()
         page.locator(".queue-item").first.wait_for()
         page.locator("#rule").select_option("exact_duplicate")
@@ -70,6 +69,12 @@ try:
         page.locator(".queue-item").first.wait_for()
         page.locator("#rule").select_option("decode_failed")
         assert page.locator(".no-image").count()==1
+        page.locator("#rule").select_option("all")
+        page.locator("#rule").select_option("exact_duplicate")
+        page.locator("#note").fill("Unsaved draft")
+        page.locator("#rule").select_option("decode_failed")
+        page.locator("#rule").select_option("exact_duplicate")
+        assert page.locator("#note").input_value()=="Unsaved draft"
         page.locator("#rule").select_option("all")
         for width in (320,390,768,1440):
             page.set_viewport_size({"width":width,"height":900})

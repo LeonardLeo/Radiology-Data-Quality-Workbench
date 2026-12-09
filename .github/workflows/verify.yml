@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -21,11 +21,15 @@ jobs:
       - run: python -m radiology_qc.public_probe
       - run: python -m playwright install --with-deps chromium
       - run: python scripts/browser_check.py
+      - run: python -m radiology_qc.calibrate
+      - run: python -m radiology_qc.nlm_probe --allow-public-research-download
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: synthetic-verification
           path: |
             runs/demo/evaluation.json
+            runs/calibration.json
+            runs/nlm-summary.json
             runs/screenshots/
           if-no-files-found: warn
