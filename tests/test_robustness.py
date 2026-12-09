@@ -23,9 +23,9 @@ def test_changed_report_revises_finding_identity(tmp_path):
     assert a["findings"][0]["rule"]==b["findings"][0]["rule"]=="study_mismatch"
     assert a["findings"][0]["id"]!=b["findings"][0]["id"]
 
-def test_rgb_rejected(tmp_path):
+def test_true_colour_rgb_rejected(tmp_path):
     path=tmp_path/"rgb.png"
-    Image.new("RGB",(256,256)).save(path)
+    Image.new("RGB",(256,256),(255,0,0)).save(path)
     with pytest.raises(ValueError):
         inspect_file(path)
 
