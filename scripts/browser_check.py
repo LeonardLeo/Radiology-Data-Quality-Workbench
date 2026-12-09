@@ -112,10 +112,29 @@ try:
         page.locator(".skip").focus()
         page.keyboard.press("Enter")
         assert page.evaluate("document.activeElement.id")=="inspection"
+        page.get_by_role("navigation",name="Workbench pages").get_by_text("Research evidence").click()
+        page.locator("#research-content").wait_for()
+        assert "3,955" in page.locator("#cohort-metrics").inner_text()
+        assert page.locator("#annotation-curve polyline").count()==2
+        assert page.locator("#annotation-table tbody tr").count()==7
+        page.locator("details summary").click()
+        assert "56" in page.locator("#annotation-table").inner_text()
+        page.locator("details summary").click()
+        with page.expect_download() as dl:
+            page.get_by_text("Download aggregate evidence JSON").click()
+        evidence=json.loads(Path(dl.value.path()).read_text())
+        assert evidence["metadata"]["aggregate"]["reconciliation"]["unique_labelled_report_links"]==7460
+        for width in (320,390,768,1440):
+            page.set_viewport_size({"width":width,"height":900})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), ("research",width)
+            if width in (390,1440):page.screenshot(path=OUT/f"research-{width}.png",full_page=True)
+        page.get_by_role("navigation",name="Workbench pages").get_by_text("Review station").click()
+        page.locator(".queue-item").first.wait_for()
+        assert page.locator("#review-progress").get_attribute("value")=="1"
         assert not errors, errors
         assert not external, external
         browser.close()
-    print("Browser checks: priority and next-review navigation, report and partition evidence, filters, image controls, missing image, journal persistence, export, empty states, four widths, keyboard skip and no external requests passed.")
+    print("Browser checks: priority and next-review navigation, report and partition evidence, filters, image controls, missing image, journal persistence, export, empty states, four widths, keyboard skip, research evidence and aggregate download, return navigation, and no external requests passed.")
 finally:
     server.terminate()
     server.wait(timeout=10)

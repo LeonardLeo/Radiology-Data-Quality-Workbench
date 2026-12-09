@@ -71,9 +71,10 @@ def disposition(f,latest):
 def summary(data,journal):
     latest,history=journal.snapshot()
     counts=Counter(disposition(f,latest) for f in data["findings"])
+    ids={f["id"] for f in data["findings"]}
     return {"mode":"authorised_local","rule_version":data["rule_version"],"collection":data["summary"],
             "review_counts":{s:counts[s] for s in STATUSES},"resolved":counts["confirmed"]+counts["dismissed"],
-            "revisions":sum(r["finding"] in {f["id"] for f in data["findings"]} for r in history)}
+            "revisions":sum(r["finding"] in ids for r in history)}
 
 def page(data,journal,status="all",rule=None,offset=0,limit=20):
     if status not in (*STATUSES,"all") or not 0<=offset or not 1<=limit<=100:raise ValueError("Invalid pagination/filter")

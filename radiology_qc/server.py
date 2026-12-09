@@ -32,6 +32,9 @@ def create_app(root):
     @app.get("/")
     def index():
         return app.send_static_file("index.html")
+    @app.get("/research")
+    def research():
+        return app.send_static_file("research.html")
     @app.get("/api/audit")
     def get_audit():
         return jsonify(**result, decisions=journal.latest())

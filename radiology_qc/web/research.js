@@ -1,0 +1,40 @@
+"use strict";
+const $=id=>document.getElementById(id);
+const el=(tag,value,cls)=>{const n=document.createElement(tag);if(value!==undefined)n.textContent=String(value);if(cls)n.className=cls;return n};
+const number=n=>Number(n).toLocaleString("en-GB");
+const pct=n=>(100*n).toFixed(2)+"%";
+const f1=n=>Number(n).toFixed(4);
+function metrics(id,values){for(const [label,value] of values){const dl=el("div");dl.append(el("dt",label),el("dd",value));$(id).append(dl)}}
+function kv(id,label,value){const d=el("div");d.append(el("dt",label),el("dd",value));$(id).append(d)}
+function bar(id,label,value,max,display,cls=""){const row=el("div",undefined,"research-bar "+cls);const line=el("div",undefined,"bar-label");line.append(el("span",label),el("strong",display));const p=el("progress");p.max=max;p.value=value;p.setAttribute("aria-label",label);row.append(line,p);$(id).append(row)}
+function source(id,run){$(id).href="https://github.com/LeonardLeo/Radiology-Data-Quality-Workbench/actions/runs/"+Number(run)}
+const NS="http://www.w3.org/2000/svg";
+function svg(tag,attrs={},value){const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(value!==undefined)n.textContent=value;return n}
+function curve(rows){
+ const plot=$("annotation-curve"),x=i=>52+i*(484/(rows.length-1)),y=v=>18+(1-v)/.2*154;
+ for(const v of [.8,.85,.9,.95,1]){plot.append(svg("line",{x1:52,x2:536,y1:y(v),y2:y(v),stroke:"#444950"}),svg("text",{x:43,y:y(v)+4,"text-anchor":"end",fill:"#b6bbc2","font-size":11},v.toFixed(2)))}
+ for(const [i,r] of rows.entries()){plot.append(svg("text",{x:x(i),y:192,"text-anchor":"middle",fill:"#b6bbc2","font-size":11},String(r.total_labels)));const tr=el("tr");for(const v of [r.total_labels,f1(r.margin.mean),f1(r.random.mean)])tr.append(el("td",v));$("annotation-table").querySelector("tbody").append(tr)}
+ for(const [key,color] of [["random","#9eafc2"],["margin","#efbb72"]]){plot.append(svg("polyline",{points:rows.map((r,i)=>x(i)+","+y(r[key].mean)).join(" "),fill:"none",stroke:color,"stroke-width":2.4}));for(const [i,r] of rows.entries())plot.append(svg("circle",{cx:x(i),cy:y(r[key].mean),r:3.2,fill:color}))}
+}
+async function start(){
+ try{
+  const response=await fetch("/static/research-results.json");if(!response.ok)throw Error("Snapshot unavailable");
+  const d=await response.json();$("snapshot-date").textContent=d.as_of;
+  const m=d.metadata.aggregate.reconciliation,s=d.similarity.aggregate,a=d.annotation.aggregate,c=d.capacity.aggregate;
+  metrics("cohort-metrics",[["XML reports",number(m.reports)],["Unique labelled links",number(m.unique_labelled_report_links)],["Comparable caption sets",number(m.comparable_caption_view_sets)]]);
+  for(const [label,key,cls] of [["Exact agreement","exact_caption_view_set_agreement",""],["Partial agreement","partial_caption_view_set_agreement","secondary-bar"],["Disjoint sets","disjoint_caption_view_sets","warning-bar"]])bar("caption-results",label,m[key],m.comparable_caption_view_sets,number(m[key])+" · "+pct(m[key]/m.comparable_caption_view_sets),cls);
+  for(const [label,key] of [["Reports without image link","reports_without_image_link"],["No populated findings","reports_without_findings"],["No populated impression","reports_without_impression"],["Labels without report link","labelled_without_report_link"],["Conflicting view labels","contradictory_label_ids"]])kv("metadata-observations",label,number(m[key]));
+  source("metadata-run",d.metadata.run_id);
+  for(const [label,score] of [["Default hash · 8",s.fixed_threshold_8_test],["Hash · 16",s.fixed_threshold_16_test],["Calibrated hash · "+s.selected_hash_threshold,s.hash_test]]){const correct=score.confusion[0][0]+score.confusion[1][1];bar("similarity-results",label,correct,score.pairs,pct(correct/score.pairs),"secondary-bar")}
+  bar("similarity-results","BuildML classifier",s.buildml_test.accuracy,1,pct(s.buildml_test.accuracy));
+  for(const [i,label] of ["Training","Validation","Test"].entries())kv("similarity-split",label,s.source_split_counts[i]+" images / "+s.pair_counts[i]+" pairs");source("similarity-run",d.similarity.run_id);
+  metrics("annotation-metrics",[["Margin test macro-F1",f1(a.final_test_macro_f1.margin.mean)],["Random test macro-F1",f1(a.final_test_macro_f1.random.mean)],["Margin wins",a.margin_wins+" / "+a.split_seeds.length]]);
+  curve(a.validation_curve);source("annotation-run",d.annotation.run_id);
+  metrics("scale-metrics",[["Decoded files",number(c.decoded)],["Possible pairs",number(c.possible_pairs)],["Full audit",c.full_audit_seconds.toFixed(3)+" s"]]);
+  bar("scale-results","Brute-force reference",c.brute_force_seconds,c.brute_force_seconds,c.brute_force_seconds.toFixed(3)+" s","secondary-bar");
+  bar("scale-results","Vectorised search",c.vectorised_search_seconds,c.brute_force_seconds,c.vectorised_search_seconds.toFixed(3)+" s");
+  source("capacity-run",d.capacity.run_id);
+  $("research-content").hidden=false;
+ }catch(error){$("research-error").textContent="Research snapshot unavailable. No results have been substituted."}
+}
+start();

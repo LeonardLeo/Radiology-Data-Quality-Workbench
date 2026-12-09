@@ -65,6 +65,8 @@ The first experiment varies a perceptual distance threshold on source-disjoint g
 
 ## Public-data experiments
 
+Open the **Research evidence** page in the local workbench to inspect the frozen aggregate results, source-run links, comparison curves and limitations. No source records are served.
+
 The source-locked Indiana subset contains 55 distinct grayscale radiographs. The larger public Open-i metadata reconciliation links 7,460 images to reports and independent frontal/lateral reference labels. Aggregate results, caveats and source hashes are in [public research](docs/public-research.md).
 
 The public reference labels do not independently differentiate AP from PA.
@@ -82,3 +84,5 @@ python -m radiology_qc.local_review --confirm-local-authorisation summary /priva
 ```
 
 Use only an approved local environment and a private directory outside Git checkouts. Record identifiers, file fingerprints and reviewer notes in this workspace can still be sensitive. The CLI is not a de-identification, encryption, access-control or compliance solution. Do not upload the workspace or its output to GitHub, AI services, public CI or other unauthorised destinations. See [local review protocol](docs/local-review.md).
+
+[Budget-matched annotation protocol](docs/annotation-study.md) · [Public research evidence](docs/public-research.md)

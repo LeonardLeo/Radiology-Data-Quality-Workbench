@@ -1,4 +1,4 @@
-name: Publish verified contained-image browser evidence
+name: Publish review station and research evidence captures
 on:
   push:
     branches: ["portfolio/research-workbench"]
