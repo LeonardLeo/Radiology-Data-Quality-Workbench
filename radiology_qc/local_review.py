@@ -4,13 +4,13 @@ import argparse
 from collections import Counter
 import hashlib
 import json
-import os
 from pathlib import Path
 import shutil
 import sys
 from tempfile import mkdtemp
 from .audit import audit
 from .journal import Journal, Conflict
+from getpass import getpass
 
 MAX_MANIFEST=64*1024*1024
 MAX_AUDIT=256*1024*1024
@@ -47,6 +47,8 @@ def init(collection,workspace,threshold=8):
         if len(encoded)>MAX_AUDIT:raise ValueError("Audit output exceeds size limit")
         with (temp/"audit.json").open("xb") as stream:stream.write(encoded)
         (temp/"audit.json").chmod(0o600)
+        (temp/"audit.sha256").write_text(hashlib.sha256(encoded).hexdigest()+"\n",encoding="ascii")
+        (temp/"audit.sha256").chmod(0o600)
         Journal(temp/"review.sqlite")
         (temp/"review.sqlite").chmod(0o600)
         if dest.exists():raise ValueError("Review workspace already exists")
@@ -58,9 +60,12 @@ def init(collection,workspace,threshold=8):
 
 def load(workspace):
     root=private_path(workspace)
-    for name in ("audit.json","review.sqlite"):
+    for name in ("audit.json","audit.sha256","review.sqlite"):
         if (root/name).is_symlink() or not (root/name).is_file():raise ValueError("Invalid workspace files")
-    data=json.loads(read_bounded(root/"audit.json",MAX_AUDIT))
+    raw=read_bounded(root/"audit.json",MAX_AUDIT)
+    expected=read_bounded(root/"audit.sha256",128).decode("ascii").strip()
+    if hashlib.sha256(raw).hexdigest()!=expected:raise ValueError("Audit snapshot integrity mismatch")
+    data=json.loads(raw)
     if data.get("mode")!="authorised_local":raise ValueError("Not an authorised local review workspace")
     journal=Journal(root/"review.sqlite")
     return data,journal
@@ -109,7 +114,7 @@ def main():
             sp.add_argument("--status",choices=(*STATUSES,"all"),default="all");sp.add_argument("--rule");sp.add_argument("--offset",type=int,default=0);sp.add_argument("--limit",type=int,default=20)
         if cmd in ("inspect","decide"):sp.add_argument("finding")
         if cmd=="decide":
-            sp.add_argument("--revision",type=int,required=True);sp.add_argument("--decision",choices=STATUSES[1:],required=True);sp.add_argument("--note",required=True)
+            sp.add_argument("--revision",type=int,required=True);sp.add_argument("--decision",choices=STATUSES[1:],required=True);sp.add_argument("--note",help="Non-sensitive note only; omit for a private interactive prompt")
     args=p.parse_args()
     try:
         if args.command=="init":out=init(args.collection,args.workspace,args.near_threshold)
@@ -118,9 +123,11 @@ def main():
             if args.command=="summary":out=summary(data,journal)
             elif args.command=="list":out=page(data,journal,args.status,args.rule,args.offset,args.limit)
             elif args.command=="inspect":out=inspect(data,journal,args.finding)
-            else:out=decide(data,journal,args.finding,args.decision,args.note,args.revision)
+            else:
+                note=args.note if args.note is not None else getpass("Evidence note (not echoed): ")
+                out=decide(data,journal,args.finding,args.decision,note,args.revision)
         print(json.dumps(out,indent=2,ensure_ascii=True))
-    except (Conflict,ValueError,OSError) as exc:
+    except (Conflict,ValueError,OSError,EOFError) as exc:
         # Avoid printing potentially sensitive OS paths or arbitrary input fragments.
         print("Local review failed: "+type(exc).__name__,file=sys.stderr)
         return 2

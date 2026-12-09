@@ -4,12 +4,13 @@ import hashlib
 import json
 from pathlib import Path
 from collections import Counter, defaultdict
+from PIL import Image
 from .inspect import inspect_file, sha256_file, VIEWS
 from .report_views import extract_views, contradicts, compatible
 from .duplicate_index import pairs
 from .consistency import triage
 
-RULE_VERSION = "1.2.0"
+RULE_VERSION = "1.3.0"
 MAX_RECORDS = 2000
 MAX_FINDINGS = 100000
 RULES = {
@@ -38,7 +39,7 @@ def _identity(*parts):
 
 
 def _path(root, rel):
-    if not isinstance(rel, str):
+    if not isinstance(rel, str) or Path(rel).is_absolute():
         raise ValueError("Path must be a string")
     p = (root / rel).resolve()
     if not p.is_relative_to(root) or not p.is_file():
@@ -88,13 +89,12 @@ def audit(root: Path, manifest: list[dict], preview_dir: Path | None = None, nea
             features, a = inspect_file(_path(root, r.get("image")))
             row["features"] = features
             if preview_dir is not None:
-                from PIL import Image
                 name = _identity(rid, features["sha256"]) + ".png"
                 img = Image.fromarray(a)
                 img.thumbnail((512, 512))
                 img.save(preview_dir / name)
                 row["preview"] = name
-        except (OSError, ValueError, AttributeError, TypeError, NotImplementedError, RuntimeError, OverflowError):
+        except (OSError, ValueError, AttributeError, TypeError, NotImplementedError, RuntimeError, OverflowError, Image.DecompressionBombError, Image.DecompressionBombWarning):
             failure_fp=[contexts[rid]]
             try: failure_fp.append(sha256_file(_path(root,r.get("image"))))
             except (OSError,ValueError,TypeError): pass

@@ -55,3 +55,9 @@ def test_journal_concurrent_same_revision(tmp_path):
     assert sum(x is not None for x in outcomes)==1
     latest,history=j.snapshot()
     assert len(history)==1 and latest["finding"]["revision"]==1
+
+def test_snapshot_integrity(tmp_path):
+    collection=tmp_path/"collection";generate(collection)
+    workspace=tmp_path/"review";init(collection,workspace)
+    p=workspace/"audit.json";p.write_bytes(p.read_bytes()+b" ")
+    with pytest.raises(ValueError,match="integrity"):load(workspace)

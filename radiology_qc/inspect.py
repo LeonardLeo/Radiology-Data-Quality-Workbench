@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+from io import BytesIO
 from pathlib import Path
 import warnings
 import numpy as np
@@ -17,10 +18,15 @@ ALLOWED_SUFFIXES = {".dcm", ".png", ".jpg", ".jpeg"}
 
 
 def sha256_file(path: Path) -> str:
-    if path.stat().st_size > MAX_BYTES:
-        raise ValueError("File exceeds size limit")
+    return hashlib.sha256(_read_bytes(path)).hexdigest()
+
+
+def _read_bytes(path):
     with path.open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
+        raw=f.read(MAX_BYTES+1)
+    if len(raw)>MAX_BYTES:
+        raise ValueError("File exceeds size limit")
+    return raw
 
 
 def _dimensions(rows, cols):
@@ -57,7 +63,8 @@ def inspect_file(path: Path):
     Exceptions are converted by the caller to a generic decode failure.
     """
     path = Path(path)
-    digest = sha256_file(path)
+    raw = _read_bytes(path)
+    digest = hashlib.sha256(raw).hexdigest()
     suffix = path.suffix.lower()
     if suffix not in ALLOWED_SUFFIXES:
         raise ValueError("Unsupported extension")
@@ -65,7 +72,7 @@ def inspect_file(path: Path):
     if suffix == ".dcm":
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", UserWarning)
-            ds = pydicom.dcmread(path, force=False)
+            ds = pydicom.dcmread(BytesIO(raw), force=False)
             rows, cols = int(ds.Rows), int(ds.Columns)
             _dimensions(rows, cols)
             if int(ds.get("NumberOfFrames", 1)) != 1 or int(ds.get("SamplesPerPixel", 1)) != 1:
@@ -94,12 +101,22 @@ def inspect_file(path: Path):
     else:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
-            with Image.open(path) as im:
+            with Image.open(BytesIO(raw)) as im:
+                expected = "PNG" if suffix==".png" else "JPEG"
+                if im.format != expected:
+                    raise ValueError("File content differs from declared extension")
                 _dimensions(im.height, im.width)
-                if getattr(im, "n_frames", 1) != 1 or im.mode not in {"L", "I", "I;16", "I;16B"}:
-                    raise ValueError("Unsupported image mode")
+                if getattr(im, "n_frames", 1) != 1:
+                    raise ValueError("Unsupported frame count")
                 rows, cols = im.height, im.width
-                a = _normalise(np.asarray(im))
+                if im.mode=="RGB":
+                    channels=np.asarray(im)
+                    if not (np.array_equal(channels[:,:,0],channels[:,:,1]) and np.array_equal(channels[:,:,0],channels[:,:,2])):
+                        raise ValueError("True colour image not supported")
+                    a=_normalise(channels[:,:,0])
+                elif im.mode in {"L", "I", "I;16", "I;16B"}:
+                    a = _normalise(np.asarray(im))
+                else:raise ValueError("Unsupported image mode")
     pixel_digest = hashlib.sha256(f"{rows}x{cols}:".encode() + a.tobytes()).hexdigest()
     return {"format": suffix[1:], "rows": rows, "cols": cols, "sha256": digest,
             "display_sha256": pixel_digest, "dhash": _dhash(a), "metadata": metadata,
