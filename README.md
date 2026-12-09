@@ -90,3 +90,7 @@ Use only an approved local environment and a private directory outside Git check
 [Budget-matched annotation protocol](docs/annotation-study.md) · [Public research evidence](docs/public-research.md)
 
 The lightweight application test suite runs with requirements-dev.txt. To test the optional research contracts, also install requirements-ml.txt and run `python -m pytest -q tests_ml`.
+
+## Licence and source terms
+
+The original software is licensed under [Apache License 2.0](LICENSE). Third-party software, data, images and reports retain their own licences and conditions. See [source attribution and reuse boundaries](docs/source-attribution.md). No rights to redistribute third-party radiographs or reports are granted by this repository.
