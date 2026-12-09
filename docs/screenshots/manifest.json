@@ -1,43 +1,55 @@
 {
-  "source_commit": "1f9a714a20c85cb603db79ba483cf44a90a6b8b9",
-  "workflow_run": "48274390788",
-  "source": "Generated geometric patterns only. Captured after passing Playwright checks.",
+  "source_commit": "bf7fad8d3f14e70f932cc6dbc6a067f06a5baddb",
+  "workflow_run": "48277154204",
+  "source": "Synthetic review station and frozen public aggregate research evidence. Captured after passing Playwright checks.",
   "captures": [
     {
       "path": "duplicate-inspection.png",
-      "sha256": "569ec4b29ac9fc8518ef218f6c8740b321217a495c8bf0d18a29bff29fee3926",
+      "sha256": "0ac7b561a684fe0ed9f46926d142c38e6b8e0beeab522767181425781f70f7bc",
       "width": 1440,
-      "height": 1466
+      "height": 1581
     },
     {
       "path": "partition-overlap.png",
-      "sha256": "027aa4c14a81141b393f93c5a64422942e98d8040d1f560c1fc439f3713f4dc7",
+      "sha256": "fd4ef90a448ca0a89e3db8f61c0351baf2948a66df015c3463ec18c87ed9dfe9",
       "width": 1440,
-      "height": 1469
+      "height": 1584
     },
     {
       "path": "report-technique.png",
-      "sha256": "a11008e722d26c7987cd5b20eff2012860c1c4e07b55ccafdf9f528391024b4f",
+      "sha256": "8e032a05f11350693858d42ab8f6c76cc87a7670dd798bfe10d35af450371b7b",
       "width": 1440,
-      "height": 1476
+      "height": 1591
     },
     {
       "path": "decision-record.png",
-      "sha256": "25d23164b6ea7aa24588706aa075242afd6c1a8784e6eb9cf2340913ba4bc640",
+      "sha256": "a5bf3c0ab791da6acb0e6cf39180b3612fbf153e5a5ecd1a7ee4cab172041893",
       "width": 1440,
-      "height": 1466
+      "height": 1581
     },
     {
       "path": "station-390.png",
-      "sha256": "10adf6c185da437f3fa5ec2156530401c9693b0e2961cf33476adf32d37ea521",
+      "sha256": "31ddd336c916bdf874ab7740db0efa3e177e3ad616dbd2c47b23f6e33d87fdb6",
       "width": 390,
-      "height": 3312
+      "height": 3466
     },
     {
       "path": "station-1440.png",
-      "sha256": "39cb7cfdfdf4040ad11512b7881138bf905ee7fe751a19b07a32b5b14949a833",
+      "sha256": "4ed47b5b4575171112bb1101086b70701b48e311468595c71dcc029378d7c960",
       "width": 1440,
-      "height": 1476
+      "height": 1591
+    },
+    {
+      "path": "research-1440.png",
+      "sha256": "a86d9f75d16056ff065de6cb140ce832f2ea9a2ed3d4a3900345594afb3d3ff7",
+      "width": 1440,
+      "height": 2836
+    },
+    {
+      "path": "research-390.png",
+      "sha256": "14ef8984ab36958d2c1d8c72d06d0b941518701a5ffc0b84d74beab8131866f7",
+      "width": 390,
+      "height": 3953
     }
   ]
 }
