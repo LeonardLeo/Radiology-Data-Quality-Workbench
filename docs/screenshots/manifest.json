@@ -1,0 +1,43 @@
+{
+  "source_commit": "c4561642f2ef210c2e5c508686897b278f646b72",
+  "workflow_run": "48272991467",
+  "source": "Generated geometric patterns only. Captured after passing Playwright checks.",
+  "captures": [
+    {
+      "path": "duplicate-inspection.png",
+      "sha256": "a695ab2df173faad0d07a3398a992cf4b640ba0558368e1f2127d42445c7d38b",
+      "width": 1440,
+      "height": 1466
+    },
+    {
+      "path": "partition-overlap.png",
+      "sha256": "d07abcd49af31e8ba180fdbfdfa1be837924fc388cda3bec4a4e6e1ad49dc046",
+      "width": 1440,
+      "height": 1469
+    },
+    {
+      "path": "report-technique.png",
+      "sha256": "484e531b7d57ec90812c3e6b186e98a1a2ea4c20690bab4aeb29afc4bbaa0b1e",
+      "width": 1440,
+      "height": 1797
+    },
+    {
+      "path": "decision-record.png",
+      "sha256": "d2762412989270371a8925e2f6cdd4d56f636d0e625e9515073da88b220d5e67",
+      "width": 1440,
+      "height": 1466
+    },
+    {
+      "path": "station-390.png",
+      "sha256": "e725c1074255b35624cb48369af5df7ba31fd903e7b8f27e23293914c8aac50a",
+      "width": 390,
+      "height": 3134
+    },
+    {
+      "path": "station-1440.png",
+      "sha256": "b6bfb6b4ae770b267ab980fae2b70084b116591f45188b6cbb84e14f051f66f5",
+      "width": 1440,
+      "height": 1466
+    }
+  ]
+}
