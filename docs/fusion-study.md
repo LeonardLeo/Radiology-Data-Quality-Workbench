@@ -1,0 +1,7 @@
+# Fresh-group multi-source consistency research
+
+Predeclared follow-up to the 400-image pilot. Select 300 further paired report groups, excluding the pilot's 200 groups. Report-group separation is not patient separation. Keep the original source hashes locked; use the fixed pixel/edge feature family with an independently implemented sklearn StandardScaler/logistic pipeline. Use validation only to select maximum coverage subject to >=98% accepted validation accuracy and >=70% coverage; if no candidate qualifies, abstain entirely. Evaluate held-out groups after freezing the threshold.
+
+Use actual report-level caption view sets, not inferred per-image descriptions. Count natural disagreements separately, without asserting clinical errors. For controlled injections, include records whose actual caption supports their reference label, without selecting on model prediction. Compare metadata-only, image-only and fused attention rates for unchanged, flipped declaration, corrupted caption, wrong-study link and missing declaration scenarios. A multiview caption can support both true and flipped labels: image evidence is then useful if sufficiently confident. Wrong-study text is excluded, not interpreted. All outputs are candidates for human review, never automatic corrections.
+
+The study uses simulated corruptions, dependent report pairs and one image archive. No claims of clinical performance or external generalisation. Only aggregate metrics are exported. The branch remains experimental until its execution and analytical review pass.
