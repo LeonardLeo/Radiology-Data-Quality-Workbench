@@ -21,7 +21,7 @@ LABELS={
  "LATERAL":"https://data.lhncbc.nlm.nih.gov/public/chest-xray/lateral_final.csv"}
 REPORTS="https://openi.nlm.nih.gov/imgs/collections/NLMCXR_reports.tgz"
 IMAGES="https://openi.nlm.nih.gov/imgs/collections/NLMCXR_png.tgz"
-IMAGE_ID=re.compile(r"(?i)\bCXR\d[\w-]*",re.ASCII)
+IMAGE_ID=re.compile(r"(?i)(?<![A-Za-z0-9_])(?:CXR)?(\d+_IM-\d+(?:-\d+)+)(?![A-Za-z0-9_-])",re.ASCII)
 MAX_REPORT=256*1024
 
 def download(url,limit):
@@ -32,7 +32,7 @@ def download(url,limit):
 
 def image_id(value):
     m=IMAGE_ID.search(value or "")
-    return m.group(0).upper() if m else None
+    return "CXR"+m.group(1).upper() if m else None
 
 def parse_labels(data):
     raw=data.decode("utf-8-sig")
@@ -126,11 +126,13 @@ def reconcile(front,lateral,reports):
 def acquire():
     source={};sets={};reports=None
     for kind,url in LABELS.items():
+        raw=None
         try:
             raw=download(url,4*1024*1024);ids,stats=parse_labels(raw);sets[kind]=ids
             source[kind]={"status":"ok","url":url,"sha256":hashlib.sha256(raw).hexdigest(),"bytes":len(raw),**stats}
         except (OSError,ValueError,UnicodeError,csv.Error) as e:
             source[kind]={"status":"unavailable","url":url,"error_class":type(e).__name__}
+            if raw is not None:source[kind].update(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),html=raw.lstrip().startswith(b"<"),nonempty_lines=sum(bool(l.strip()) for l in raw.splitlines()))
     try:
         raw=download(REPORTS,64*1024*1024);reports,stats=read_reports(raw)
         source["reports"]={"status":"ok","url":REPORTS,"sha256":hashlib.sha256(raw).hexdigest(),"bytes":len(raw),**stats}
@@ -146,6 +148,10 @@ def main():
     ready=reports is not None and all(k in sets for k in LABELS)
     result={"sources":source,"status":"reconciled" if ready else "source_unavailable",
             "scope":"Public NLM reference labels are frontal/lateral, not AP versus PA. Report technique set comparison is descriptive, not clinical adjudication."}
+    if reports is not None:
+        result["report_inventory"],_=reconcile(set(),set(),reports)
+        # Label-independent report counts remain useful even if label acquisition fails.
+        result["report_inventory"]={k:v for k,v in result["report_inventory"].items() if not any(x in k for x in ("label","view_set"))}
     if ready:
         result["reconciliation"],_=reconcile(sets["FRONTAL"],sets["LATERAL"],reports)
     Path("runs").mkdir(exist_ok=True)

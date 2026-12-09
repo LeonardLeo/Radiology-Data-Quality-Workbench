@@ -36,7 +36,7 @@ def run():
 def inspect_archive(archive_file, size, digest):
     result={"source":URL,"archive_sha256":digest,
             "archive_bytes":size,"image_candidates":0,"decoded":0,"unsupported":0,
-            "image_dimensions":{},"excluded_mask_files":0,"interpretation":"Technical decoding only; no clinical quality labels"}
+            "image_dimensions":{},"excluded_mask_files":0,"archive_sidecars":0,"interpretation":"Technical decoding only; no clinical quality labels"}
     dimensions=Counter()
     with ZipFile(archive_file) as archive, TemporaryDirectory() as temp:
         entries=archive.infolist()
@@ -53,6 +53,9 @@ def inspect_archive(archive_file, size, digest):
             if suffix not in {".png",".jpg",".jpeg"}: continue
             if any("mask" in p.lower() for p in parts):
                 result["excluded_mask_files"]+=1
+                continue
+            if "__MACOSX" in parts or PurePosixPath(member.filename).name.startswith("._"):
+                result["archive_sidecars"]+=1
                 continue
             result["image_candidates"]+=1
             if member.file_size>MAX_MEMBER:
@@ -88,7 +91,7 @@ def main():
     Path("runs").mkdir(exist_ok=True)
     Path("runs/nlm-summary.json").write_text(json.dumps(result,indent=2))
     print(json.dumps(result,indent=2))
-    if args.strict and (result.get("status")!="completed" or result.get("decoded")!=55):
+    if args.strict and (result.get("status")!="completed" or result.get("decoded")!=55 or result.get("unsupported")!=0):
         raise SystemExit("Expected 55 frontal images; inspect archive classification locally")
 
 if __name__=="__main__":

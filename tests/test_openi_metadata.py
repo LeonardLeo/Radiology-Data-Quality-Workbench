@@ -6,6 +6,8 @@ from radiology_qc.openi_metadata import parse_labels,read_report,read_reports,re
 def test_label_parsing():
     ids,s=parse_labels(b"image\nCXR1_IM-0001-1001.png\nCXR1_IM-0001-1001.png\nCXR2_IM-0002-1001.png\n")
     assert len(ids)==2 and s["duplicate_rows"]==1
+    other,_=parse_labels(b"1_IM-0001-1001.png\n2_IM-0002-1001.png\n")
+    assert other==ids
     with pytest.raises(ValueError):parse_labels(b"<html>maintenance</html>")
 
 def test_xml_reconciliation():
