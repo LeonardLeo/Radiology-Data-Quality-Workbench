@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radiology QC | Review station</title>
+<link rel="stylesheet" href="/static/station.css">
+<script defer src="/static/station.js"></script>
+</head>
+<body>
+<a class="skip" href="#inspection">Skip to inspection</a>
+<header class="masthead">
+  <div class="identity"><span class="mark" aria-hidden="true">R<span>:</span>QC</span><div><p class="eyebrow">Research instrumentation / 05</p><h1>Radiology data quality</h1></div></div>
+  <div class="mode"><span class="mode-dot" aria-hidden="true"></span> Synthetic collection <small>Local research · No patient images</small></div>
+</header>
+<main>
+<section class="runbar" aria-label="Collection overview">
+  <div class="run-title"><p class="eyebrow">Review station / 001</p><h2>Collection integrity</h2><p>Inspect automated flags. Record evidence-based decisions.</p></div>
+  <dl id="metrics" class="metrics"><div><dt>Records</dt><dd>—</dd></div><div><dt>Decoded</dt><dd>—</dd></div><div><dt>Flagged</dt><dd>—</dd></div><div><dt>Reviewed</dt><dd>—</dd></div></dl>
+</section>
+<div class="workbench">
+  <aside class="queue" aria-labelledby="queue-title">
+    <div class="panel-head"><div><p class="eyebrow">01 / Triage</p><h2 id="queue-title">Review queue</h2></div><span id="queue-count" class="count"></span></div>
+    <div class="filters">
+      <label for="search">Find a record or rule</label><input id="search" type="search" placeholder="e.g. R-012 or duplicate">
+      <label for="status">Review state</label><select id="status"><option value="all">All findings</option><option value="pending">Awaiting review</option><option value="confirmed">Confirmed</option><option value="dismissed">Dismissed</option><option value="defer">Deferred</option></select>
+      <label for="rule">Rule</label><select id="rule"><option value="all">All rules</option></select>
+    </div>
+    <div class="queue-list" id="queue-list" aria-label="Findings"></div>
+  </aside>
+  <section id="inspection" tabindex="-1" class="inspection" aria-labelledby="inspection-title">
+    <div class="panel-head"><div><p class="eyebrow">02 / Inspection</p><h2 id="inspection-title">Evidence viewer</h2></div><span class="mono" id="position">—</span></div>
+    <div id="selection" class="selection" aria-live="polite"></div>
+    <div class="viewer-tools"><span class="eyebrow">Normalised pixels</span><div class="tools"><button id="invert" type="button" aria-pressed="false">Invert</button><button id="zoom" type="button" aria-pressed="false">Magnify</button></div></div>
+    <div class="film" id="film"></div>
+    <p class="viewer-note">Abstract geometric test patterns. Display transforms do not alter source files. Not for clinical interpretation.</p>
+    <section class="evidence-block" aria-labelledby="feature-title"><h3 id="feature-title">Decoded file properties</h3><div id="features" class="feature-grid"></div></section>
+  </section>
+  <aside class="decision" aria-labelledby="decision-title">
+    <div class="panel-head"><div><p class="eyebrow">03 / Adjudication</p><h2 id="decision-title">Decision record</h2></div></div>
+    <div class="evidence-block"><h3>Rule evidence</h3><dl id="evidence" class="kv"></dl><p id="rule-note" class="rule-note"></p></div>
+    <form id="review-form">
+      <h3>Review finding</h3>
+      <fieldset><legend>Disposition</legend><label class="choice"><input type="radio" name="decision" value="confirmed" required> Confirm flag</label><label class="choice"><input type="radio" name="decision" value="dismissed"> Dismiss flag</label><label class="choice"><input type="radio" name="decision" value="defer"> Defer review</label></fieldset>
+      <label for="note">Evidence note <span class="required">*</span></label><textarea id="note" maxlength="500" required rows="5" placeholder="What supports your decision?"></textarea>
+      <button type="submit" id="save" class="primary">Save decision</button>
+      <p id="feedback" role="status" class="feedback"></p>
+      <p class="small">Each save adds a revision. Existing decisions are never overwritten.</p>
+    </form>
+    <div class="evidence-block history"><h3>Review history</h3><div id="history"></div><button id="export" type="button" class="secondary">Export synthetic review JSON</button></div>
+  </aside>
+</div>
+<footer><span>Radiology QC / Research demonstration</span><span>Rule version <span id="version">—</span> · Synthetic only</span></footer>
+</main>
+</body></html>

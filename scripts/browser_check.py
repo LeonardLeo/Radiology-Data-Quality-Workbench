@@ -1,0 +1,88 @@
+"""Exercise the real synthetic server and capture genuine browser evidence."""
+from pathlib import Path
+import json
+import os
+import subprocess
+import sys
+import time
+from urllib.request import urlopen
+from playwright.sync_api import sync_playwright
+
+OUT = Path("runs/screenshots")
+OUT.mkdir(parents=True, exist_ok=True)
+root = Path("runs/demo")
+# Start from a clean journal in a disposable CI run.
+assert not (root / "review.sqlite").exists(), "Use a fresh demo run for browser checks"
+server = subprocess.Popen([sys.executable, "-m", "radiology_qc.server", "--port", "8765"],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+url = "http://127.0.0.1:8765"
+try:
+    for _ in range(100):
+        try:
+            with urlopen(url + "/api/audit", timeout=1) as r:
+                data = json.load(r)
+            break
+        except OSError:
+            time.sleep(.1)
+    else:
+        raise RuntimeError("Server did not start")
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width":1440,"height":1000}, accept_downloads=True)
+        errors, external = [], []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("request", lambda r: external.append(r.url) if not r.url.startswith(url) and not r.url.startswith("blob:") else None)
+        page.goto(url)
+        page.locator(".queue-item").first.wait_for()
+        assert page.locator("#metrics dd").first.inner_text() == "30"
+        page.locator("#rule").select_option("exact_duplicate")
+        assert page.locator(".queue-item").count() == 1
+        assert page.locator(".frame img").count() == 2
+        page.get_by_role("button",name="Invert").click()
+        assert page.locator("#film").evaluate("(e)=>e.classList.contains('inverted')")
+        page.get_by_role("button",name="Invert").click()
+        page.get_by_role("button",name="Magnify").click()
+        assert page.locator("#film").evaluate("(e)=>e.classList.contains('magnified')")
+        page.get_by_role("button",name="Magnify").click()
+        page.screenshot(path=OUT/"duplicate-inspection.png",full_page=True)
+        page.get_by_label("Confirm flag").check()
+        page.locator("#note").fill("Synthetic exact byte match reviewed.")
+        page.get_by_role("button",name="Save decision").click()
+        page.locator("#feedback").get_by_text("Decision saved",exact=False).wait_for()
+        page.reload()
+        page.locator(".queue-item").first.wait_for()
+        page.locator("#rule").select_option("exact_duplicate")
+        assert page.locator("#note").input_value()=="Synthetic exact byte match reviewed."
+        page.locator("#status").select_option("confirmed")
+        assert page.locator(".queue-item").count()==1
+        page.screenshot(path=OUT/"decision-record.png",full_page=True)
+        with page.expect_download() as dl:
+            page.get_by_role("button",name="Export synthetic review JSON").click()
+        exported=json.loads(Path(dl.value.path()).read_text())
+        assert len(exported["history"])==1
+        assert exported["mode"]=="synthetic"
+        page.locator("#status").select_option("all")
+        page.locator("#rule").select_option("all")
+        page.locator("#search").fill("no matching record")
+        assert page.locator(".queue-item").count()==0
+        assert page.locator("#save").is_disabled()
+        page.locator("#search").fill("")
+        page.locator(".queue-item").first.wait_for()
+        page.locator("#rule").select_option("decode_failed")
+        assert page.locator(".no-image").count()==1
+        page.locator("#rule").select_option("all")
+        for width in (320,390,768,1440):
+            page.set_viewport_size({"width":width,"height":900})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+            page.screenshot(path=OUT/f"station-{width}.png",full_page=True)
+        page.keyboard.press("Control+Home")
+        page.locator(".skip").focus()
+        page.keyboard.press("Enter")
+        assert page.evaluate("document.activeElement.id")=="inspection"
+        assert not errors, errors
+        assert not external, external
+        browser.close()
+    print("Browser checks: filters, image controls, missing image, journal persistence, export, empty states, four widths, keyboard skip and no external requests passed.")
+finally:
+    server.terminate()
+    server.wait(timeout=10)
