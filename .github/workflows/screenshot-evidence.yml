@@ -1,4 +1,4 @@
-name: Publish complete multimodal research evidence captures
+name: Publish final release candidate captures
 on:
   push:
     branches: ["portfolio/research-workbench"]
@@ -44,5 +44,3 @@ jobs:
         with:
           name: synthetic-captures
           path: runs/screenshots/
-
-The lightweight application test suite runs with requirements-dev.txt. To test the optional research contracts, also install requirements-ml.txt and run `python -m pytest -q tests_ml`.

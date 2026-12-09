@@ -18,7 +18,7 @@ Open http://127.0.0.1:8000. The demonstration generates abstract geometric image
 
 ## Research checks
 
-- Bounded decoding of single-frame, uncompressed grayscale DICOM and standard images.
+- Bounded decoding of single-frame, uncompressed grayscale DICOM and PNG/JPEG images, including RGB images whose three channels are identical. True colour and mismatched extensions are rejected.
 - File-byte and normalised-display hashes, plus 128-bit perceptual similarity.
 - Explicit image/report study and view consistency; conservative extraction from current-exam technique sections, missing reports and selected DICOM attributes.
 - Exact and normalised duplicate leakage across explicitly declared train/validation/test partitions.
@@ -79,7 +79,7 @@ The browser demonstration remains synthetic-only. For a collection you are autho
 python -m radiology_qc.local_review --confirm-local-authorisation init /authorised/collection /private/review-workspace
 python -m radiology_qc.local_review --confirm-local-authorisation list /private/review-workspace --status pending --limit 20
 python -m radiology_qc.local_review --confirm-local-authorisation inspect /private/review-workspace FINDING_ID
-python -m radiology_qc.local_review --confirm-local-authorisation decide /private/review-workspace FINDING_ID --revision 0 --decision defer --note "Verify against source records"
+python -m radiology_qc.local_review --confirm-local-authorisation decide /private/review-workspace FINDING_ID --revision 0 --decision defer
 python -m radiology_qc.local_review --confirm-local-authorisation summary /private/review-workspace
 ```
 
@@ -88,3 +88,5 @@ Use only an approved local environment and a private directory outside Git check
 [Research evidence screenshot](docs/screenshots/research-1440.png) · [Mobile research evidence](docs/screenshots/research-390.png)
 
 [Budget-matched annotation protocol](docs/annotation-study.md) · [Public research evidence](docs/public-research.md)
+
+The lightweight application test suite runs with requirements-dev.txt. To test the optional research contracts, also install requirements-ml.txt and run `python -m pytest -q tests_ml`.
