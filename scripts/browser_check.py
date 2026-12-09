@@ -34,6 +34,13 @@ try:
         page.goto(url)
         page.locator(".queue-item").first.wait_for()
         assert page.locator("#metrics dd").first.inner_text() == "30"
+        page.locator("#severity").select_option("5")
+        assert all(x=="5" for x in page.locator(".queue-item .severity").all_inner_texts())
+        page.locator("#rule").select_option("partition_overlap")
+        assert page.locator("#cross-partition").is_visible()
+        assert page.locator(".frame img").count()==2
+        page.screenshot(path=OUT/"partition-overlap.png",full_page=True)
+        page.locator("#severity").select_option("all")
         page.locator("#rule").select_option("exact_duplicate")
         assert page.locator(".queue-item").count() == 1
         assert page.locator(".frame img").count() == 2
@@ -50,6 +57,7 @@ try:
             page.get_by_role("button",name="Save decision").click()
         assert saved.value.status==200, saved.value.json()
         page.get_by_text("Decision saved",exact=False).wait_for()
+        assert page.locator("#review-progress").get_attribute("value")=="1"
         page.reload()
         page.locator(".queue-item").first.wait_for()
         page.locator("#rule").select_option("exact_duplicate")
@@ -62,6 +70,12 @@ try:
         exported=json.loads(Path(dl.value.path()).read_text())
         assert len(exported["history"])==1
         assert exported["mode"]=="synthetic"
+        page.locator("#next-pending").click()
+        assert page.locator("#status").input_value()=="pending"
+        assert "PENDING" in page.locator("#selection").inner_text()
+        page.locator("#rule").select_option("technique_view_mismatch")
+        assert "LATERAL" in page.locator("#features").inner_text()
+        page.screenshot(path=OUT/"report-technique.png",full_page=True)
         page.locator("#status").select_option("all")
         page.locator("#rule").select_option("all")
         page.locator("#search").fill("no matching record")
@@ -89,7 +103,7 @@ try:
         assert not errors, errors
         assert not external, external
         browser.close()
-    print("Browser checks: filters, image controls, missing image, journal persistence, export, empty states, four widths, keyboard skip and no external requests passed.")
+    print("Browser checks: priority and next-review navigation, report and partition evidence, filters, image controls, missing image, journal persistence, export, empty states, four widths, keyboard skip and no external requests passed.")
 finally:
     server.terminate()
     server.wait(timeout=10)

@@ -35,6 +35,10 @@ def create_app(root):
     @app.get("/api/audit")
     def get_audit():
         return jsonify(**result, decisions=journal.latest())
+    @app.get("/api/snapshot")
+    def snapshot():
+        latest, history = journal.snapshot()
+        return jsonify(audit={**result,"decisions":latest},history=history)
     @app.get("/api/history")
     def history():
         return jsonify(journal.history())

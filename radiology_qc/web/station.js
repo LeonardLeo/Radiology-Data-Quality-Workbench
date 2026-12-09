@@ -24,11 +24,21 @@ function filtered() {
   return data.findings.filter(f =>
     ($("status").value === "all" || disposition(f) === $("status").value) &&
     ($("rule").value === "all" || f.rule === $("rule").value) &&
+    ($("severity").value === "all" || f.severity >= Number($("severity").value)) &&
     (!term || [f.rule, f.label, ...f.records].join(" ").toLowerCase().includes(term)));
 }
 function metrics() {
-  const count = data.findings.filter(f => data.decisions[f.id]).length;
-  const values = [["Records",data.summary.records],["Decoded",data.summary.decoded],["Flagged",data.summary.flagged_records],["Reviewed",count]];
+  const count = data.findings.filter(f => ["confirmed","dismissed"].includes(disposition(f))).length;
+  const statuses=["pending","defer","confirmed","dismissed"];
+  const counts=Object.fromEntries(statuses.map(k=>[k,data.findings.filter(f=>disposition(f)===k).length]));
+  $("review-progress").max=Math.max(1,data.findings.length);$("review-progress").value=count;
+  $("progress-label").textContent=count+" of "+data.findings.length+" resolved";
+  clear($("review-counts"));
+  for(const [k,label] of [["pending","Awaiting"],["defer","Deferred"],["confirmed","Confirmed"],["dismissed","Dismissed"]]){
+    const span=el("span");span.append(el("strong",counts[k]),document.createTextNode(" "+label));$("review-counts").append(span);
+  }
+  $("next-pending").disabled=!counts.pending||saving;
+  const values = [["Records",data.summary.records],["Decoded",data.summary.decoded],["Flagged",data.summary.flagged_records],["Resolved",count]];
   clear($("metrics"));
   for(const [k,v] of values) {
     const box=el("div");box.append(el("dt",k),el("dd",v));$("metrics").append(box);
@@ -57,10 +67,12 @@ function render() {
   shown=f?.id;
   for(const id of ["selection","film","features","evidence","history"])clear($(id));
   $("feedback").textContent="";
+  $("cross-partition").hidden=true;$("cross-partition").textContent="";
   $("review-form").reset();
   for(const control of $("review-form").querySelectorAll("input,textarea,button")) control.disabled=!f||saving;
   if(!f){$("selection").append(el("h3","No finding selected"));$("rule-note").textContent="";return;}
-  $("selection").append(el("p",f.records.join(" / ")+"  ·  SEVERITY "+f.severity+"/5"),el("h3",f.label));
+  $("selection").append(el("p",f.records.join(" / ")+"  ·  SEVERITY "+f.severity+"/5 · "+disposition(f).toUpperCase()),el("h3",f.label));
+  if(f.rule==="partition_overlap"||f.evidence.cross_partition){$("cross-partition").hidden=false;$("cross-partition").textContent="Cross-partition candidate · review before using these records in model evaluation.";}
   for(const rid of f.records) {
     const r=data.records.find(x=>x.id===rid);
     const frame=el("div",undefined,"frame"), label=el("div",undefined,"frame-label");
@@ -71,6 +83,9 @@ function render() {
     frame.append(canvas);$("film").append(frame);
     const box=el("div",undefined,"feature");box.append(el("h4",rid));
     const dl=el("dl",undefined,"kv");
+    kv(dl,"Manifest view",r.view||"Not declared");
+    kv(dl,"Report technique",r.technique_views?.join(" / ")||"Not established");
+    kv(dl,"Dataset partition",r.partition||"Not assigned");
     if(r.features){
       const a=r.features;
       for(const [k,v] of [["Format",a.format.toUpperCase()],["Dimensions",a.cols+" × "+a.rows],["Display std",a.display_std],["Edge response",a.display_edge],["SHA-256",a.sha256.slice(0,16)+"…"],["DICOM view",a.metadata.view||"Not available"]])kv(dl,k,v);
@@ -91,7 +106,7 @@ function render() {
 async function get(url) {
   const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error("Unable to load local evidence");return r.json();
 }
-async function refresh(){[data,history]=await Promise.all([get("/api/audit"),get("/api/history")]);}
+async function refresh(){const snapshot=await get("/api/snapshot");data=snapshot.audit;history=snapshot.history;}
 async function start(){
   try{
     await refresh();$("version").textContent=data.rule_version;
@@ -101,22 +116,31 @@ async function start(){
     selected=data.findings[0]?.id;render();
   }catch(e){$("selection").textContent=e.message;$("save").disabled=true;}
 }
-for(const id of ["search","status","rule"]){$(id).addEventListener(id==="search"?"input":"change",()=>{if(data&&!saving)render();});}
+for(const id of ["search","status","rule","severity"]){$(id).addEventListener(id==="search"?"input":"change",()=>{if(data&&!saving)render();});}
+$("next-pending").addEventListener("click",()=>{
+  if(!data||saving)return;
+  const pending=data.findings.filter(f=>disposition(f)==="pending");
+  if(!pending.length)return;
+  const current=data.findings.findIndex(f=>f.id===selected);
+  const next=pending.find(f=>data.findings.indexOf(f)>current)||pending[0];
+  $("status").value="pending";$("rule").value="all";$("severity").value="all";$("search").value="";
+  selected=next.id;render();document.querySelector('[data-finding="'+selected+'"]')?.focus();
+});
 $("invert").addEventListener("click",()=>{invert=!invert;$("film").classList.toggle("inverted",invert);$("invert").setAttribute("aria-pressed",String(invert));});
 $("zoom").addEventListener("click",()=>{zoom=!zoom;$("film").classList.toggle("magnified",zoom);$("zoom").setAttribute("aria-pressed",String(zoom));});
 $("review-form").addEventListener("submit",async e=>{
   e.preventDefault();if(!data||!selected||saving)return;
   const f=selected, value=new FormData(e.currentTarget);
   const payload={decision:value.get("decision"),note:value.get("note"),revision:data.decisions[f]?.revision||0};
-  saving=true;$("save").disabled=true;
+  saving=true;for(const control of $("review-form").querySelectorAll("input,textarea,button"))control.disabled=true;$("next-pending").disabled=true;
   try{
     const r=await fetch("/api/decisions/"+encodeURIComponent(f),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
     const result=await r.json();
-    if(r.status===409){drafts.delete(f);await refresh();render();throw Error("A newer decision exists. Review the latest revision before saving.");}
+    if(r.status===409){drafts.delete(f);await refresh();render();throw Error("A newer decision exists. Your unsaved note: "+payload.note+" — review the latest revision before saving.");}
     if(!r.ok)throw Error(result.error||"Save failed");
     drafts.delete(f);await refresh();render();$("feedback").textContent="Decision saved · revision "+result.revision;
   }catch(error){$("feedback").textContent=error.message;}
-  finally{saving=false;$("save").disabled=!selected;for(const control of $("review-form").querySelectorAll("input,textarea"))control.disabled=!selected;}
+  finally{saving=false;$("next-pending").disabled=!data.findings.some(x=>disposition(x)==="pending");$("save").disabled=!selected;for(const control of $("review-form").querySelectorAll("input,textarea"))control.disabled=!selected;}
 });
 $("export").addEventListener("click",()=>{
   if(!data)return;

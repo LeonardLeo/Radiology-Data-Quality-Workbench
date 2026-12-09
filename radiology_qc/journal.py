@@ -32,8 +32,16 @@ class Journal:
         with self.connect() as db:
             return [dict(r) for r in db.execute("SELECT * FROM decisions ORDER BY finding, revision")]
 
+    def snapshot(self):
+        # A single read transaction prevents mismatched history and latest revisions.
+        with self.connect() as db:
+            db.execute("BEGIN")
+            history=[dict(r) for r in db.execute("SELECT * FROM decisions ORDER BY finding, revision")]
+        latest={r["finding"]:r for r in history}
+        return latest,history
+
     def record(self, finding, decision, note, expected):
-        if decision not in DECISIONS or not isinstance(note, str) or not note.strip() or len(note) > 500:
+        if not isinstance(decision,str) or decision not in DECISIONS or not isinstance(note, str) or not note.strip() or len(note) > 500:
             raise ValueError("A valid decision and 1–500 character note are required")
         if type(expected) is not int or expected < 0:
             raise ValueError("Invalid revision")
@@ -44,4 +52,4 @@ class Journal:
                 raise Conflict("Decision changed; refresh before retrying")
             row = (finding, current+1, decision, note.strip(), datetime.now(timezone.utc).isoformat())
             db.execute("INSERT INTO decisions VALUES (?,?,?,?,?)", row)
-        return self.latest()[finding]
+        return dict(zip(("finding","revision","decision","note","recorded_at"),row))
