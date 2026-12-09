@@ -115,6 +115,8 @@ try:
         page.get_by_role("navigation",name="Workbench pages").get_by_text("Research evidence").click()
         page.locator("#research-content").wait_for()
         assert "3,955" in page.locator("#cohort-metrics").inner_text()
+        assert "400" in page.locator("#projection-metrics").inner_text()
+        assert "100.00%" in page.locator("#projection-results").inner_text()
         assert page.locator("#annotation-curve polyline").count()==2
         assert page.locator("#annotation-table tbody tr").count()==7
         page.locator("details summary").click()

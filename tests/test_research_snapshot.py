@@ -17,5 +17,9 @@ def test_snapshot_reconciles():
     assert c["decoded"]==c["records"]==2000
     assert c["possible_pairs"]==c["records"]*(c["records"]-1)//2
     assert c["exhaustive_oracle_match"] is True
-    for k in ("metadata","similarity","annotation","capacity"):
+    p=d["projection"]["aggregate"]
+    assert sum(p["inventory"]["retained_images"].values())==400
+    assert sum(p["inventory"]["retained_report_groups"].values())==200
+    assert p["models"]["pixels_and_edges"]["test"]["accuracy"]==1.0
+    for k in ("metadata","similarity","annotation","capacity","projection"):
         assert len(d[k]["source_commit"])==40 and d[k]["run_id"]>0

@@ -84,6 +84,7 @@ function render() {
     const box=el("div",undefined,"feature");box.append(el("h4",rid));
     const dl=el("dl",undefined,"kv");
     kv(dl,"Manifest view",r.view||"Not declared");
+    kv(dl,"View consistency",words(r.consistency?.status||"not_evaluated"));
     kv(dl,"Report linkage",r.report_link==="matched"?"Matched":r.report_link==="mismatch"?"Wrong study — excluded":"Missing");
     kv(dl,"Structured report view",r.view_evidence?.structured_report||"Not established");
     kv(dl,"Report technique",r.technique_views?.join(" / ")||"Not established");

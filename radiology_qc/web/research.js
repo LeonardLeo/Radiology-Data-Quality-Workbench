@@ -28,6 +28,11 @@ async function start(){
   for(const [label,score] of [["Default hash · 8",s.fixed_threshold_8_test],["Hash · 16",s.fixed_threshold_16_test],["Calibrated hash · "+s.selected_hash_threshold,s.hash_test]]){const correct=score.confusion[0][0]+score.confusion[1][1];bar("similarity-results",label,correct,score.pairs,pct(correct/score.pairs),"secondary-bar")}
   bar("similarity-results","BuildML classifier",s.buildml_test.accuracy,1,pct(s.buildml_test.accuracy));
   for(const [i,label] of ["Training","Validation","Test"].entries())kv("similarity-split",label,s.source_split_counts[i]+" images / "+s.pair_counts[i]+" pairs");source("similarity-run",d.similarity.run_id);
+  const pr=d.projection.aggregate;
+  metrics("projection-metrics",[["Selected images",number(pr.inventory.selected_images)],["Decoded images",number(pr.inventory.decoded_selected)],["Held-out report groups",number(pr.inventory.retained_report_groups.test)]]);
+  for(const [label,key,cls] of [["Aspect only","aspect_only","secondary-bar"],["Pixels and edges","pixels_and_edges",""],["Combined features","combined",""]])bar("projection-results",label,pr.models[key].test.accuracy,1,pct(pr.models[key].test.accuracy),cls);
+  for(const [label,key] of [["Training","train"],["Validation","validation"],["Test","test"]])kv("projection-split",label,pr.inventory.retained_images[key]+" images / "+pr.inventory.retained_report_groups[key]+" reports");
+  source("projection-run",d.projection.run_id);
   metrics("annotation-metrics",[["Margin test macro-F1",f1(a.final_test_macro_f1.margin.mean)],["Random test macro-F1",f1(a.final_test_macro_f1.random.mean)],["Margin wins",a.margin_wins+" / "+a.split_seeds.length]]);
   curve(a.validation_curve);source("annotation-run",d.annotation.run_id);
   metrics("scale-metrics",[["Decoded files",number(c.decoded)],["Possible pairs",number(c.possible_pairs)],["Full audit",c.full_audit_seconds.toFixed(3)+" s"]]);

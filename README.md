@@ -69,7 +69,7 @@ Open the **Research evidence** page in the local workbench to inspect the frozen
 
 The source-locked Indiana subset contains 55 distinct grayscale radiographs. The larger public Open-i metadata reconciliation links 7,460 images to reports and independent frontal/lateral reference labels. Aggregate results, caveats and source hashes are in [public research](docs/public-research.md).
 
-The public reference labels do not independently differentiate AP from PA.
+The public reference labels do not independently differentiate AP from PA. A 400-image frontal/lateral pilot used report-group-separated partitions and compared aspect, pixel/edge and combined BuildML classifiers. See [projection protocol and limitations](docs/projection-pilot.md). The model is not deployed in the review station.
 
 ## Authorised local collection review
 
@@ -84,5 +84,7 @@ python -m radiology_qc.local_review --confirm-local-authorisation summary /priva
 ```
 
 Use only an approved local environment and a private directory outside Git checkouts. Record identifiers, file fingerprints and reviewer notes in this workspace can still be sensitive. The CLI is not a de-identification, encryption, access-control or compliance solution. Do not upload the workspace or its output to GitHub, AI services, public CI or other unauthorised destinations. See [local review protocol](docs/local-review.md).
+
+[Research evidence screenshot](docs/screenshots/research-1440.png) · [Mobile research evidence](docs/screenshots/research-390.png)
 
 [Budget-matched annotation protocol](docs/annotation-study.md) · [Public research evidence](docs/public-research.md)

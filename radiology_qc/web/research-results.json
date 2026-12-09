@@ -337,5 +337,116 @@
       "vectorised_search_seconds": 0.147,
       "scope": "Generated 128x128 grayscale noise; timings are runner-specific, not large-radiograph throughput."
     }
+  },
+  "projection": {
+    "run_id": 48274150203,
+    "source_commit": "02d2ae0feff5fe10173e71b81d0301d27263dee6",
+    "aggregate": {
+      "source": {
+        "url": "https://openi.nlm.nih.gov/imgs/collections/NLMCXR_png.tgz",
+        "bytes": 1360814128,
+        "sha256": "baf3abfe19ba5d58efe69002aed1e71aa2e6d5efb3238db9adcac210ad44bdf2"
+      },
+      "metadata_hashes": {
+        "FRONTAL": "1c28b124fe344f500bc53c9b6e01de035de589f7dce745cdd28897b9c8b30c62",
+        "LATERAL": "8b8a686280fda5a545ce776a697023d539deacb532db56c779e6c4171e1c9659",
+        "reports": "8fb6de7eec73d8c3665067ad4bb003ccd57f971ae316d2642e1627ac7268667a"
+      },
+      "eligible_paired_report_groups": 3387,
+      "inventory": {
+        "archive_members": 7472,
+        "image_modes": {
+          "RGB": 400
+        },
+        "selected_images": 400,
+        "decoded_selected": 400,
+        "excluded_report_groups": 0,
+        "retained_report_groups": {
+          "train": 120,
+          "validation": 40,
+          "test": 40
+        },
+        "retained_images": {
+          "train": 240,
+          "validation": 80,
+          "test": 80
+        }
+      },
+      "models": {
+        "aspect_only": {
+          "validation": {
+            "accuracy": 0.725,
+            "balanced_accuracy": 0.725,
+            "precision_weighted": 0.7472527472527473,
+            "recall_weighted": 0.725,
+            "f1_weighted": 0.7186700767263428,
+            "f1_macro": 0.7186700767263428,
+            "log_loss": 0.5051315563603261,
+            "roc_auc": 0.8146875,
+            "average_precision": 0.7633021004572577
+          },
+          "test": {
+            "accuracy": 0.775,
+            "balanced_accuracy": 0.775,
+            "precision_weighted": 0.7756892230576441,
+            "recall_weighted": 0.775,
+            "f1_weighted": 0.7748592870544091,
+            "f1_macro": 0.7748592870544091,
+            "log_loss": 0.48034618803146206,
+            "roc_auc": 0.829375,
+            "average_precision": 0.774490190393286
+          }
+        },
+        "pixels_and_edges": {
+          "validation": {
+            "accuracy": 1,
+            "balanced_accuracy": 1,
+            "precision_weighted": 1,
+            "recall_weighted": 1,
+            "f1_weighted": 1,
+            "f1_macro": 1,
+            "log_loss": 0.004383767992825286,
+            "roc_auc": 1,
+            "average_precision": 1
+          },
+          "test": {
+            "accuracy": 1,
+            "balanced_accuracy": 1,
+            "precision_weighted": 1,
+            "recall_weighted": 1,
+            "f1_weighted": 1,
+            "f1_macro": 1,
+            "log_loss": 0.01280490000228563,
+            "roc_auc": 1,
+            "average_precision": 1
+          }
+        },
+        "combined": {
+          "validation": {
+            "accuracy": 1,
+            "balanced_accuracy": 1,
+            "precision_weighted": 1,
+            "recall_weighted": 1,
+            "f1_weighted": 1,
+            "f1_macro": 1,
+            "log_loss": 0.003796318950196357,
+            "roc_auc": 1,
+            "average_precision": 1
+          },
+          "test": {
+            "accuracy": 1,
+            "balanced_accuracy": 1,
+            "precision_weighted": 1,
+            "recall_weighted": 1,
+            "f1_weighted": 1,
+            "f1_macro": 1,
+            "log_loss": 0.0118666681026008,
+            "roc_auc": 1,
+            "average_precision": 1
+          }
+        }
+      },
+      "scope": "Independent NLM frontal/lateral labels; report-group-disjoint, not verified patient-disjoint. Balanced paired-report subset. No AP/PA differentiation, clinical claims or raw data export."
+    }
   }
 }

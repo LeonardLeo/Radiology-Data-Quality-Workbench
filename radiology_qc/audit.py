@@ -7,6 +7,7 @@ from collections import Counter, defaultdict
 from .inspect import inspect_file, sha256_file, VIEWS
 from .report_views import extract_views, contradicts, compatible
 from .duplicate_index import pairs
+from .consistency import triage
 
 RULE_VERSION = "1.2.0"
 MAX_RECORDS = 2000
@@ -130,6 +131,7 @@ def audit(root: Path, manifest: list[dict], preview_dir: Path | None = None, nea
                     add("report_view_conflict",[rid],{"structured_report_view":rv,"technique_views":list(technique)},fp)
         row["view_evidence"]["manifest"]=view or None
         row["view_evidence"]["dicom"]=f["metadata"].get("view") or None if f else None
+        row["consistency"]=triage(view,row["report_link"],row["technique_views"],row["view_evidence"].get("structured_report"),row["view_evidence"]["dicom"])
         if f is None:
             continue
         m = f["metadata"]
