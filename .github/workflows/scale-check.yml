@@ -2,7 +2,7 @@ name: Full capacity and exhaustive-search verification
 on:
   push:
     branches: ["portfolio/research-workbench"]
-    paths: ["radiology_qc/scale_check.py", "radiology_qc/audit.py", "radiology_qc/duplicate_index.py", ".github/workflows/scale-check.yml"]
+    paths: ["radiology_qc/scale_check.py", "radiology_qc/audit.py", "radiology_qc/inspect.py", "radiology_qc/duplicate_index.py", ".github/workflows/scale-check.yml"]
   workflow_dispatch:
 permissions:
   contents: read
