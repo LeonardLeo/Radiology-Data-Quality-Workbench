@@ -1,36 +1,50 @@
 """Optional aggregate-only public image probe. No redistribution or record-level outputs."""
 import argparse
 import hashlib
-from io import BytesIO
 import json
 from pathlib import Path, PurePosixPath
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, TemporaryFile
 from urllib.request import Request, urlopen
 from zipfile import ZipFile, BadZipFile
 from collections import Counter
 from .inspect import inspect_file
 
 URL="https://data.lhncbc.nlm.nih.gov/public/chest-xray/indiana.zip"
-MAX_ARCHIVE=150*1024*1024
+MAX_ARCHIVE=512*1024*1024
 MAX_MEMBER=32*1024*1024
-MAX_TOTAL=300*1024*1024
+MAX_TOTAL=1024*1024*1024
 MAX_FILES=600
 
 def run():
     # NLM publicly offers this subset for research. Do not redistribute the archive or derived images.
     req=Request(URL,headers={"User-Agent":"Radiology-QC research validation"})
-    with urlopen(req,timeout=35) as response:
-        data=response.read(MAX_ARCHIVE+1)
-    if len(data)>MAX_ARCHIVE:
-        raise ValueError("Public archive exceeds bound")
-    result={"source":URL,"archive_sha256":hashlib.sha256(data).hexdigest(),
-            "archive_bytes":len(data),"image_candidates":0,"decoded":0,"unsupported":0,
+    with TemporaryFile() as archive_file:
+        digest=hashlib.sha256()
+        size=0
+        with urlopen(req,timeout=35) as response:
+            while True:
+                chunk=response.read(1024*1024)
+                if not chunk: break
+                size+=len(chunk)
+                if size>MAX_ARCHIVE:
+                    return {"source":URL,"status":"archive_size_limit","archive_bytes_at_stop":size}
+                digest.update(chunk)
+                archive_file.write(chunk)
+        archive_file.seek(0)
+        return inspect_archive(archive_file, size, digest.hexdigest())
+
+def inspect_archive(archive_file, size, digest):
+    result={"source":URL,"archive_sha256":digest,
+            "archive_bytes":size,"image_candidates":0,"decoded":0,"unsupported":0,
             "image_dimensions":{},"excluded_mask_files":0,"interpretation":"Technical decoding only; no clinical quality labels"}
     dimensions=Counter()
-    with ZipFile(BytesIO(data)) as archive, TemporaryDirectory() as temp:
+    with ZipFile(archive_file) as archive, TemporaryDirectory() as temp:
         entries=archive.infolist()
-        if len(entries)>MAX_FILES or sum(i.file_size for i in entries)>MAX_TOTAL:
-            raise ValueError("Archive exceeds expansion bounds")
+        result["archive_entries"]=len(entries)
+        result["declared_expanded_bytes"]=sum(i.file_size for i in entries)
+        if len(entries)>MAX_FILES or result["declared_expanded_bytes"]>MAX_TOTAL:
+            result["status"]="archive_expansion_limit"
+            return result
         for member in entries:
             if member.is_dir(): continue
             # No archive extraction. Select ordinary image candidates, skip explicitly named masks.
@@ -68,7 +82,7 @@ def main():
     args=parser.parse_args()
     try:
         result=run()
-        result["status"]="completed" if result["decoded"] else "no decoded candidates"
+        result.setdefault("status","completed" if result.get("decoded") else "no decoded candidates")
     except (OSError,ValueError,BadZipFile,TimeoutError) as e:
         result={"source":URL,"status":"unavailable","error_class":type(e).__name__}
     Path("runs").mkdir(exist_ok=True)
