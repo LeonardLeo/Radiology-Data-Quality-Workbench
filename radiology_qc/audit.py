@@ -8,7 +8,7 @@ from .inspect import inspect_file, sha256_file, VIEWS
 from .report_views import extract_views, contradicts, compatible
 from .duplicate_index import pairs
 
-RULE_VERSION = "1.1.0"
+RULE_VERSION = "1.2.0"
 MAX_RECORDS = 2000
 MAX_FINDINGS = 100000
 RULES = {
@@ -81,6 +81,8 @@ def audit(root: Path, manifest: list[dict], preview_dir: Path | None = None, nea
         contexts[rid]=hashlib.sha256(json.dumps(r,sort_keys=True,ensure_ascii=True,separators=(",",":")).encode()).hexdigest()
         row["partition"]=partitions[rid]
         row["technique_views"]=[]
+        row["report_link"]="missing"
+        row["view_evidence"]={}
         try:
             features, a = inspect_file(_path(root, r.get("image")))
             row["features"] = features
@@ -109,19 +111,25 @@ def audit(root: Path, manifest: list[dict], preview_dir: Path | None = None, nea
             add("missing_report", [rid], {"status": "not linked"}, fp)
         else:
             study = r.get("study")
-            if not study or report.get("study") != study:
+            linked=bool(study and report.get("study")==study)
+            row["report_link"]="matched" if linked else "mismatch"
+            if not linked:
                 add("study_mismatch", [rid], {"identifiers_match": False}, fp)
             rv = report.get("view")
-            if view and isinstance(rv, str) and rv in VIEWS and not compatible(rv,view):
-                add("view_mismatch", [rid], {"image": view, "report": rv}, fp)
-            technique=extract_views(report["text"])
-            row["technique_views"]=list(technique)
-            # Do not interpret a wrong-study report as evidence about this image.
-            if study and report.get("study")==study:
+            # A wrong-study report is not projection evidence about this image.
+            if linked:
+                if view and isinstance(rv, str) and rv in VIEWS and not compatible(rv,view):
+                    add("view_mismatch", [rid], {"image": view, "report": rv}, fp)
+                technique=extract_views(report["text"])
+                row["technique_views"]=list(technique)
+                row["view_evidence"]["structured_report"]=rv if isinstance(rv,str) and rv in VIEWS else None
+                row["view_evidence"]["report_technique"]=list(technique)
                 if contradicts(view,technique):
                     add("technique_view_mismatch",[rid],{"image":view,"technique_views":list(technique)},fp)
                 if isinstance(rv,str) and contradicts(rv,technique):
                     add("report_view_conflict",[rid],{"structured_report_view":rv,"technique_views":list(technique)},fp)
+        row["view_evidence"]["manifest"]=view or None
+        row["view_evidence"]["dicom"]=f["metadata"].get("view") or None if f else None
         if f is None:
             continue
         m = f["metadata"]

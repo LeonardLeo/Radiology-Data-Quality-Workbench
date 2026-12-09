@@ -68,3 +68,17 @@ The first experiment varies a perceptual distance threshold on source-disjoint g
 The source-locked Indiana subset contains 55 distinct grayscale radiographs. The larger public Open-i metadata reconciliation links 7,460 images to reports and independent frontal/lateral reference labels. Aggregate results, caveats and source hashes are in [public research](docs/public-research.md).
 
 The public reference labels do not independently differentiate AP from PA.
+
+## Authorised local collection review
+
+The browser demonstration remains synthetic-only. For a collection you are authorised to handle, the offline CLI can create a private review workspace, list candidate discrepancies, inspect technical evidence and record revisioned dispositions. It never starts a web server or copies source images or report bodies.
+
+```sh
+python -m radiology_qc.local_review --confirm-local-authorisation init /authorised/collection /private/review-workspace
+python -m radiology_qc.local_review --confirm-local-authorisation list /private/review-workspace --status pending --limit 20
+python -m radiology_qc.local_review --confirm-local-authorisation inspect /private/review-workspace FINDING_ID
+python -m radiology_qc.local_review --confirm-local-authorisation decide /private/review-workspace FINDING_ID --revision 0 --decision defer --note "Verify against source records"
+python -m radiology_qc.local_review --confirm-local-authorisation summary /private/review-workspace
+```
+
+Use only an approved local environment and a private directory outside Git checkouts. Record identifiers, file fingerprints and reviewer notes in this workspace can still be sensitive. The CLI is not a de-identification, encryption, access-control or compliance solution. Do not upload the workspace or its output to GitHub, AI services, public CI or other unauthorised destinations. See [local review protocol](docs/local-review.md).
