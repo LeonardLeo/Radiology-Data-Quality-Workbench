@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import re
 import tarfile
+import time
 from collections import Counter, defaultdict
 from urllib.request import urlopen, Request
 from xml.etree import ElementTree as ET
@@ -25,8 +26,14 @@ IMAGE_ID=re.compile(r"(?i)(?<![A-Za-z0-9_])(?:CXR)?(\d+_IM-\d+(?:-\d+)+)(?![A-Za
 MAX_REPORT=256*1024
 
 def download(url,limit):
-    with urlopen(Request(url,headers={"User-Agent":"Radiology-QC research validation"}),timeout=45) as r:
-        content=r.read(limit+1)
+    for attempt in range(3):
+        try:
+            with urlopen(Request(url,headers={"User-Agent":"Radiology-QC research validation"}),timeout=30) as r:
+                content=r.read(limit+1)
+            break
+        except OSError:
+            if attempt==2:raise
+            time.sleep(1+attempt)
     if len(content)>limit:raise ValueError("Download limit")
     return content
 

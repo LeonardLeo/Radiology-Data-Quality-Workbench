@@ -19,3 +19,7 @@ The new workbench preserves the existing dark film-viewer design and adds a revi
 ## Release gate
 
 Draft PR remains open. Main remains unchanged. No licence or formal accessibility certification selected. A genuine score of 18/20 and user acceptance remain mandatory.
+
+## Additional review
+
+The public similarity workflow passed (48271821088), the strict Open-i metadata workflow passed (48272798958), and the updated reviewer regression (48273898079) passed 35 tests and 16/16 injected flags. The later report acquisition was interrupted by an upstream disconnect. The public metadata results remain source-specific, not a claim of continuous availability. The screenshot review identified excess single-image height, narrow metadata wrapping and an intrinsic image overflow introduced by fixed-height sizing. Responsive jump navigation and containment tests address these; fresh capture inspection remains required. The separate portfolio/projection-pilot branch contains the bounded real-image experiment, not yet accepted into the review station. No patient-disjoint, clinical classification or formal accessibility claim is made.

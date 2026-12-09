@@ -18,3 +18,7 @@ main{max-width:1920px;margin:auto;padding:0 32px}.runbar{display:flex;align-item
 .mobile-jump{display:none}
 @media(max-width:700px){.mobile-jump{display:flex;position:sticky;top:0;z-index:3;background:#202328;border:1px solid var(--line);margin:0 0 10px;justify-content:space-around}.mobile-jump a{color:var(--text);padding:10px 12px;text-decoration:none;font-size:12px}.mobile-jump a:focus-visible{outline-offset:-3px}.workbench aside,.inspection{scroll-margin-top:50px}.film:has(.frame:only-child) .canvas{height:clamp(220px,80vw,330px)}}
 @media(max-width:500px){.feature .kv>div{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}.feature .kv dd{text-align:left;overflow-wrap:anywhere}.feature .kv dt{overflow-wrap:normal}.feature h4{margin-bottom:8px}}
+
+/* A fixed-height viewer must constrain the replaced element, not crop its intrinsic grid size. */
+.film:has(.frame:only-child) .canvas{display:block}
+.film:has(.frame:only-child) .canvas img{display:block;width:100%;height:100%;max-height:100%;min-height:0;object-fit:contain}

@@ -94,7 +94,11 @@ try:
         page.locator("#rule").select_option("all")
         page.locator("#rule").select_option("technique_view_mismatch")
         page.set_viewport_size({"width":1440,"height":900})
-        assert page.locator(".canvas").bounding_box()["height"]<=421
+        box=page.locator(".canvas").bounding_box()
+        image=page.locator(".canvas img").bounding_box()
+        assert box["height"]<=421
+        assert image["height"]<=box["height"]+1 and image["width"]<=box["width"]+1
+        assert page.locator(".canvas img").evaluate("(e)=>getComputedStyle(e).objectFit")=="contain"
         page.locator("#rule").select_option("all")
         for width in (320,390,768,1440):
             page.set_viewport_size({"width":width,"height":900})
