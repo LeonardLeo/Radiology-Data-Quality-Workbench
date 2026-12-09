@@ -15,7 +15,7 @@ from urllib.request import Request, urlopen
 from zipfile import ZipFile
 import numpy as np
 import pandas as pd
-from PIL import Image, ImageEnhance, ImageFilter
+from PIL import Image, ImageEnhance, ImageFilter, UnidentifiedImageError
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix, precision_score, recall_score, f1_score
 from buildml import Session
@@ -37,7 +37,7 @@ def acquire(file):
     file.seek(0)
 
 def load(file):
-    images=[]; modes=Counter(); suffixes=Counter(); seen=set(); duplicates=0
+    images=[]; modes=Counter(); suffixes=Counter(); seen=set(); duplicates=0; sidecars=0; invalid=0; other_types=Counter()
     with ZipFile(file) as z:
         entries=z.infolist()
         if len(entries)>MAX_FILES or sum(x.file_size for x in entries)>MAX_TOTAL:
@@ -46,10 +46,16 @@ def load(file):
             suffix=PurePosixPath(item.filename).suffix.lower()
             if suffix not in {".png",".jpg",".jpeg"}: continue
             suffixes[suffix]+=1
+            parts=PurePosixPath(item.filename).parts
+            if "__MACOSX" in parts or PurePosixPath(item.filename).name.startswith("._"):
+                sidecars+=1; continue
             if item.file_size>MAX_MEMBER: raise ValueError("Image member limit")
             with z.open(item) as s: raw=s.read(MAX_MEMBER+1)
             if len(raw)>MAX_MEMBER: raise ValueError("Image read limit")
-            with Image.open(BytesIO(raw)) as im:
+            try: image=Image.open(BytesIO(raw))
+            except UnidentifiedImageError:
+                invalid+=1;continue
+            with image as im:
                 modes[im.mode]+=1
                 if im.mode not in {"L","I","I;16","I;16B"}: continue
                 if not (0<im.width<=4096 and 0<im.height<=4096): raise ValueError("Image dimension limit")
@@ -61,7 +67,7 @@ def load(file):
                 # Only low-resolution arrays are retained during experiment.
                 images.append((Image.fromarray(a).resize((192,192),Image.Resampling.LANCZOS),im.width/im.height))
     if len(images)+duplicates!=55: raise ValueError("Grayscale radiograph count does not reconcile")
-    return images,{"image_modes":dict(modes),"suffix_counts":dict(suffixes),"distinct_display_images":len(images),"excluded_identical_displays":duplicates}
+    return images,{"image_modes":dict(modes),"suffix_counts":dict(suffixes),"distinct_display_images":len(images),"excluded_identical_displays":duplicates,"archive_sidecars":sidecars,"invalid_image_members":invalid}
 
 def transform(im):
     buf=BytesIO();im.save(buf,format="JPEG",quality=45);buf.seek(0)
