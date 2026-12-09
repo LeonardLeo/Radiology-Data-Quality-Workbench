@@ -20,7 +20,8 @@ Open http://127.0.0.1:8000. The demonstration generates abstract geometric image
 
 - Bounded decoding of single-frame, uncompressed grayscale DICOM and standard images.
 - File-byte and normalised-display hashes, plus 128-bit perceptual similarity.
-- Explicit image/report study and view consistency; missing reports and selected DICOM attributes.
+- Explicit image/report study and view consistency; conservative extraction from current-exam technique sections, missing reports and selected DICOM attributes.
+- Exact and normalised duplicate leakage across explicitly declared train/validation/test partitions.
 - Display variation, resolution and edge-response screening.
 - Prioritised evidence and persistent review decisions.
 
@@ -42,7 +43,7 @@ For a locally authorised collection, prepare a manifest in its root with the sam
 python -m radiology_qc.local_audit /path/to/collection --confirm-local-authorisation
 ```
 
-This prints aggregate counts only. Do not submit patient data, MIMIC records or review notes to this repository or external services. The local audit accepts at most 500 records per invocation; large-corpus indexing and credentialed dataset adapters are future work.
+This prints aggregate counts only. Do not submit patient data, MIMIC records or review notes to this repository or external services. The local audit accepts at most 2,000 records (100,000 finding limit) per invocation; a complete clinical-corpus validation and credentialed dataset adapters are future work. The search is exhaustive, not approximate; excessive finding counts abort rather than silently truncate.
 
 [Scope, validation gates and data sources](docs/PROJECT_PLAN.md)
 

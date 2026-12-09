@@ -4,16 +4,21 @@ import hashlib
 import json
 from pathlib import Path
 from collections import Counter, defaultdict
-from itertools import combinations
-from .inspect import inspect_file, distance, VIEWS
+from .inspect import inspect_file, sha256_file, VIEWS
+from .report_views import extract_views, contradicts, compatible
+from .duplicate_index import pairs
 
-RULE_VERSION = "1.0.0"
-MAX_RECORDS = 500
+RULE_VERSION = "1.1.0"
+MAX_RECORDS = 2000
+MAX_FINDINGS = 100000
 RULES = {
     "decode_failed": (5, "File unavailable or unsupported decoder input"),
     "missing_report": (4, "No linked report"),
     "study_mismatch": (5, "Report study identifier differs from manifest"),
     "missing_view": (2, "No supported view in manifest"),
+    "technique_view_mismatch": (4, "Current-exam report technique differs from image view"),
+    "report_view_conflict": (3, "Structured report view differs from explicit technique"),
+    "partition_overlap": (5, "Exact or normalised duplicate spans dataset partitions"),
     "view_mismatch": (4, "Declared image and report views disagree"),
     "dicom_view_mismatch": (4, "DICOM view differs from manifest"),
     "missing_dicom_identity": (4, "Required DICOM identifier absent"),
@@ -41,10 +46,10 @@ def _path(root, rel):
 
 
 def audit(root: Path, manifest: list[dict], preview_dir: Path | None = None, near_threshold=8):
-    if not 0 <= near_threshold <= 16:
+    if type(near_threshold) is not int or not 0 <= near_threshold <= 16:
         raise ValueError("Near threshold must be between 0 and 16")
     if not isinstance(manifest, list) or len(manifest) > MAX_RECORDS:
-        raise ValueError("Expected a list with at most 500 records")
+        raise ValueError("Expected a list with at most 2000 records")
     root = Path(root).resolve()
     if any(not isinstance(r, dict) for r in manifest):
         raise ValueError("Each manifest entry must be an object")
@@ -55,8 +60,11 @@ def audit(root: Path, manifest: list[dict], preview_dir: Path | None = None, nea
     if preview_dir is not None:
         preview_dir.mkdir(parents=True, exist_ok=True)
     records, findings = [], []
-    by_id = {}
+    partitions = {}
+    contexts = {}
     def add(code, ids, evidence, fingerprints=()):
+        if len(findings) >= MAX_FINDINGS:
+            raise ValueError("Finding budget exceeded; audit incomplete, no partial result returned")
         severity, label = RULES[code]
         ids = sorted(ids)
         findings.append({"id": _identity(RULE_VERSION, code, ids, evidence, fingerprints),
@@ -68,7 +76,11 @@ def audit(root: Path, manifest: list[dict], preview_dir: Path | None = None, nea
         view = view if isinstance(view, str) and view in VIEWS else ""
         row = {"id": rid, "view": view, "features": None, "preview": None}
         records.append(row)
-        by_id[rid] = row
+        partition=r.get("partition")
+        partitions[rid]=partition if partition in ("train","validation","test") else None
+        contexts[rid]=hashlib.sha256(json.dumps(r,sort_keys=True,ensure_ascii=True,separators=(",",":")).encode()).hexdigest()
+        row["partition"]=partitions[rid]
+        row["technique_views"]=[]
         try:
             features, a = inspect_file(_path(root, r.get("image")))
             row["features"] = features
@@ -80,11 +92,16 @@ def audit(root: Path, manifest: list[dict], preview_dir: Path | None = None, nea
                 img.save(preview_dir / name)
                 row["preview"] = name
         except (OSError, ValueError, AttributeError, TypeError, NotImplementedError, RuntimeError, OverflowError):
-            add("decode_failed", [rid], {"status": "not decoded"})
+            failure_fp=[contexts[rid]]
+            try: failure_fp.append(sha256_file(_path(root,r.get("image"))))
+            except (OSError,ValueError,TypeError): pass
+            row["features"]=None
+            row["preview"]=None
+            add("decode_failed", [rid], {"status": "not decoded"},failure_fp)
         f = row["features"]
         fp = [f["sha256"]] if f else []
         # Include manifest context so a changed report or declared view cannot inherit a stale review.
-        fp.append(hashlib.sha256(json.dumps(r, sort_keys=True, ensure_ascii=True, separators=(",", ":")).encode()).hexdigest())
+        fp.append(contexts[rid])
         if not view:
             add("missing_view", [rid], {"manifest_view": "unknown"}, fp)
         report = r.get("report")
@@ -95,15 +112,23 @@ def audit(root: Path, manifest: list[dict], preview_dir: Path | None = None, nea
             if not study or report.get("study") != study:
                 add("study_mismatch", [rid], {"identifiers_match": False}, fp)
             rv = report.get("view")
-            if view and isinstance(rv, str) and rv in VIEWS and rv != view:
+            if view and isinstance(rv, str) and rv in VIEWS and not compatible(rv,view):
                 add("view_mismatch", [rid], {"image": view, "report": rv}, fp)
+            technique=extract_views(report["text"])
+            row["technique_views"]=list(technique)
+            # Do not interpret a wrong-study report as evidence about this image.
+            if study and report.get("study")==study:
+                if contradicts(view,technique):
+                    add("technique_view_mismatch",[rid],{"image":view,"technique_views":list(technique)},fp)
+                if isinstance(rv,str) and contradicts(rv,technique):
+                    add("report_view_conflict",[rid],{"structured_report_view":rv,"technique_views":list(technique)},fp)
         if f is None:
             continue
         m = f["metadata"]
         if f["format"] == "dcm":
             if not m["study_uid_present"] or not m["sop_uid_present"]:
                 add("missing_dicom_identity", [rid], {"study_present": m["study_uid_present"], "sop_present": m["sop_uid_present"]}, fp)
-            if view and m["view"] and view != m["view"]:
+            if view and m["view"] and not compatible(view,m["view"]):
                 add("dicom_view_mismatch", [rid], {"manifest": view, "dicom": m["view"]}, fp)
             if m["burned_in"]:
                 add("burned_in_annotation", [rid], {"declared": True}, fp)
@@ -114,22 +139,25 @@ def audit(root: Path, manifest: list[dict], preview_dir: Path | None = None, nea
         elif f["display_edge"] < 1:
             add("low_edge", [rid], {"edge": f["display_edge"]}, fp)
     valid = [r for r in records if r["features"]]
-    for left, right in combinations(valid, 2):
-        a, b = left["features"], right["features"]
-        pair = [left["id"], right["id"]]
-        fingerprints = sorted([a["sha256"], b["sha256"]])
-        if a["sha256"] == b["sha256"]:
-            add("exact_duplicate", pair, {"sha256_equal": True}, fingerprints)
-        elif a["display_sha256"] == b["display_sha256"]:
-            add("display_duplicate", pair, {"normalised_pixels_equal": True}, fingerprints)
-        elif min(a["display_std"], b["display_std"]) >= 5:
-            d = distance(a["dhash"], b["dhash"])
-            if d <= near_threshold:
-                add("near_duplicate", pair, {"distance": d, "bits": 128, "threshold": near_threshold}, fingerprints)
+    for i,j,code,d in pairs(valid,near_threshold):
+        left,right=valid[i],valid[j]
+        fa,fb=left["features"],right["features"]
+        ids=[left["id"],right["id"]]
+        fingerprints=sorted([fa["sha256"],fb["sha256"],contexts[ids[0]],contexts[ids[1]]])
+        evidence={"sha256_equal":True} if code=="exact_duplicate" else {"normalised_pixels_equal":True} if code=="display_duplicate" else {"distance":d,"bits":128,"threshold":near_threshold}
+        pa,pb=(partitions[x] for x in ids)
+        if pa and pb and pa!=pb:
+            evidence["cross_partition"]=True
+            if code in {"exact_duplicate","display_duplicate"}:
+                add("partition_overlap",ids,{"duplicate_rule":code,"partitions":sorted([pa,pb])},fingerprints)
+        add(code,ids,evidence,fingerprints)
     findings.sort(key=lambda x: (-x["severity"], x["rule"], x["records"]))
     counts = Counter(f["rule"] for f in findings)
+    index=defaultdict(list)
+    for finding in findings:
+        for rid in finding["records"]:index[rid].append(finding["id"])
     for row in records:
-        row["finding_ids"] = [f["id"] for f in findings if row["id"] in f["records"]]
+        row["finding_ids"]=index[row["id"]]
     return {"rule_version": RULE_VERSION, "near_threshold": near_threshold, "records": records,
             "findings": findings, "summary": {"records": len(records), "decoded": len(valid),
             "flagged_records": sum(bool(r["finding_ids"]) for r in records),

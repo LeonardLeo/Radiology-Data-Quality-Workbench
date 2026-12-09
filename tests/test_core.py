@@ -19,7 +19,7 @@ def test_seeded_faults(dataset):
     assert result["summary"]["records"] == 30
     assert result["summary"]["decoded"] == 29
     assert score["missed"] == []
-    assert score["seeded"] == 13
+    assert score["seeded"] == 16
 
 def test_order_independent(dataset):
     p, m, _ = dataset

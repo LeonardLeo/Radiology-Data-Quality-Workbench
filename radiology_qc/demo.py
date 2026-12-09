@@ -71,6 +71,11 @@ def generate(root):
         truth.append({"rule": code, "records": sorted(f"R-{n:03}" for n in nums)})
     def path(n):
         return root / manifest[n-1]["image"]
+    manifest[2]["report"]["text"]="TECHNIQUE: Lateral chest view."
+    seed("technique_view_mismatch",3); seed("report_view_conflict",3)
+    manifest[10]["report"]["text"]="TECHNIQUE: PA and lateral views.\nCOMPARISON: Prior AP film."
+    manifest[18]["partition"]="train"; manifest[20]["partition"]="test"
+    seed("partition_overlap",19,21)
     manifest[1]["report"] = None; seed("missing_report", 2)
     manifest[4]["report"]["study"] = "S-999"; seed("study_mismatch", 5)
     manifest[6]["view"] = ""; seed("missing_view", 7)
