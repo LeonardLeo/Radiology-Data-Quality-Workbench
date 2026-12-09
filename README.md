@@ -1,2 +1,47 @@
 # Radiology Data Quality Workbench
-Radiology Data Quality Workbench
+
+Medical imaging collections bring together image files, study metadata and associated reports. Missing links, inconsistent view labels, unsupported encodings and repeated images can undermine research before model training begins.
+
+This workbench checks these problems and provides a review queue with evidence for each flag. It separates automated observations from human decisions.
+
+## Run the synthetic demonstration
+
+Requires Python 3.11 or 3.12.
+
+```sh
+python -m pip install -r requirements.txt
+python -m radiology_qc.demo
+python -m radiology_qc.server
+```
+
+Open http://127.0.0.1:8000. The demonstration generates abstract geometric images, not patient radiographs. Its fault key is separate from the audit engine. Review notes stay in a local SQLite journal.
+
+## Research checks
+
+- Bounded decoding of single-frame, uncompressed grayscale DICOM and standard images.
+- File-byte and normalised-display hashes, plus 128-bit perceptual similarity.
+- Explicit image/report study and view consistency; missing reports and selected DICOM attributes.
+- Display variation, resolution and edge-response screening.
+- Prioritised evidence and persistent review decisions.
+
+Display normalisation is a research preview, not a diagnostic rendering or a substitute for DICOM windowing. Similarity and image statistics are screening heuristics, not proof of duplication, poor acquisition or pathology. Explicit report metadata checks do not infer radiological findings.
+
+## Validation
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+python -m radiology_qc.public_probe
+```
+
+The public probe exercises locally bundled third-party DICOM technical fixtures and reports aggregate decoder coverage. The synthetic evaluation measures agreement with a controlled fault key; unseeded flags are not independently adjudicated false positives.
+
+For a locally authorised collection, prepare a manifest in its root with the same structure as the generated manifest and run:
+
+```sh
+python -m radiology_qc.local_audit /path/to/collection --confirm-local-authorisation
+```
+
+This prints aggregate counts only. Do not submit patient data, MIMIC records or review notes to this repository or external services. The local audit accepts at most 500 records per invocation; large-corpus indexing and credentialed dataset adapters are future work.
+
+[Scope, validation gates and data sources](docs/PROJECT_PLAN.md)
