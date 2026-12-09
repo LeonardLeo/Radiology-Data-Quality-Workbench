@@ -69,7 +69,7 @@ Open the **Research evidence** page in the local workbench to inspect the frozen
 
 The source-locked Indiana subset contains 55 distinct grayscale radiographs. The larger public Open-i metadata reconciliation links 7,460 images to reports and independent frontal/lateral reference labels. Aggregate results, caveats and source hashes are in [public research](docs/public-research.md).
 
-The public reference labels do not independently differentiate AP from PA. A 400-image frontal/lateral pilot used report-group-separated partitions and compared aspect, pixel/edge and combined BuildML classifiers. See [projection protocol and limitations](docs/projection-pilot.md). The model is not deployed in the review station.
+The public reference labels do not independently differentiate AP from PA. A 400-image frontal/lateral pilot used report-group-separated partitions and compared aspect, pixel/edge and combined BuildML classifiers. See [projection protocol and limitations](docs/projection-pilot.md). The model is not deployed in the review station. A follow-up independent sklearn implementation on 600 further images (300 new report groups) correctly classified 119/120 held-out images. Combining image and metadata evidence flagged 384/384 injected faults across four scenarios, compared with 294/384 metadata-only and 192/384 image-policy flags. These are controlled corruptions of 96 caption-compatible records, not adjudicated clinical errors. See [multimodal study](docs/fusion-study.md).
 
 ## Authorised local collection review
 

@@ -115,6 +115,9 @@ try:
         page.get_by_role("navigation",name="Workbench pages").get_by_text("Research evidence").click()
         page.locator("#research-content").wait_for()
         assert "3,955" in page.locator("#cohort-metrics").inner_text()
+        assert "600" in page.locator("#fusion-metrics").inner_text()
+        assert page.locator("#fusion-table tbody tr").count()==5
+        assert page.locator("#fusion-table tbody tr").nth(1).inner_text().split()==["Flipped","declaration","6/96","96/96","96/96"]
         assert "400" in page.locator("#projection-metrics").inner_text()
         assert "100.00%" in page.locator("#projection-results").inner_text()
         assert page.locator("#annotation-curve polyline").count()==2

@@ -448,5 +448,138 @@
       },
       "scope": "Independent NLM frontal/lateral labels; report-group-disjoint, not verified patient-disjoint. Balanced paired-report subset. No AP/PA differentiation, clinical claims or raw data export."
     }
+  },
+  "fusion": {
+    "run_id": 48278089349,
+    "source_commit": "caedfe2a0854f2b6e14dbfa379be2dd3e9c799e6",
+    "aggregate": {
+      "image_archive": {
+        "url": "https://openi.nlm.nih.gov/imgs/collections/NLMCXR_png.tgz",
+        "bytes": 1360814128,
+        "sha256": "baf3abfe19ba5d58efe69002aed1e71aa2e6d5efb3238db9adcac210ad44bdf2"
+      },
+      "metadata_hashes": {
+        "FRONTAL": "1c28b124fe344f500bc53c9b6e01de035de589f7dce745cdd28897b9c8b30c62",
+        "LATERAL": "8b8a686280fda5a545ce776a697023d539deacb532db56c779e6c4171e1c9659",
+        "reports": "8fb6de7eec73d8c3665067ad4bb003ccd57f971ae316d2642e1627ac7268667a"
+      },
+      "excluded_original_pilot_report_groups": 200,
+      "eligible_source_groups": 3387,
+      "inventory": {
+        "archive_members": 7472,
+        "image_modes": {
+          "RGB": 600
+        },
+        "selected_images": 600,
+        "decoded_selected": 600,
+        "excluded_report_groups": 0,
+        "retained_report_groups": {
+          "train": 180,
+          "validation": 60,
+          "test": 60
+        },
+        "retained_images": {
+          "train": 360,
+          "validation": 120,
+          "test": 120
+        }
+      },
+      "validation_threshold_candidates": [
+        {
+          "threshold": 0.5,
+          "coverage": 1,
+          "accepted_accuracy": 0.9916666666666667
+        },
+        {
+          "threshold": 0.6,
+          "coverage": 1,
+          "accepted_accuracy": 0.9916666666666667
+        },
+        {
+          "threshold": 0.7,
+          "coverage": 1,
+          "accepted_accuracy": 0.9916666666666667
+        },
+        {
+          "threshold": 0.8,
+          "coverage": 1,
+          "accepted_accuracy": 0.9916666666666667
+        },
+        {
+          "threshold": 0.85,
+          "coverage": 1,
+          "accepted_accuracy": 0.9916666666666667
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.9916666666666667,
+          "accepted_accuracy": 0.9915966386554622
+        },
+        {
+          "threshold": 0.95,
+          "coverage": 0.9666666666666667,
+          "accepted_accuracy": 1
+        },
+        {
+          "threshold": 0.97,
+          "coverage": 0.9666666666666667,
+          "accepted_accuracy": 1
+        },
+        {
+          "threshold": 0.99,
+          "coverage": 0.8916666666666667,
+          "accepted_accuracy": 1
+        }
+      ],
+      "selected_threshold": 0.5,
+      "test_accuracy": 0.9916666666666667,
+      "test_macro_f1": 0.9916660879227724,
+      "accepted_coverage": 1,
+      "accepted_accuracy": 0.9916666666666667,
+      "natural_observation_counts": {
+        "no_observed_conflict": 113,
+        "review_conflict": 7
+      },
+      "controlled_eligible_report_groups": 51,
+      "controlled_scenarios": {
+        "unchanged": {
+          "cases": 96,
+          "metadata_attention": 0,
+          "image_attention": 0,
+          "fused_attention": 0,
+          "fused_abstained": 0
+        },
+        "flipped_declaration": {
+          "cases": 96,
+          "metadata_attention": 6,
+          "image_attention": 96,
+          "fused_attention": 96,
+          "fused_abstained": 0,
+          "caption_supports_both": 90
+        },
+        "corrupted_caption": {
+          "cases": 96,
+          "metadata_attention": 96,
+          "image_attention": 0,
+          "fused_attention": 96,
+          "fused_abstained": 0
+        },
+        "wrong_study_link": {
+          "cases": 96,
+          "metadata_attention": 96,
+          "image_attention": 0,
+          "fused_attention": 96,
+          "fused_abstained": 0
+        },
+        "missing_declaration": {
+          "cases": 96,
+          "metadata_attention": 96,
+          "image_attention": 96,
+          "fused_attention": 96,
+          "fused_abstained": 0
+        }
+      },
+      "scope": "Fresh report groups relative to the first pilot. Independent sklearn pixel/edge logistic implementation. Real image/caption evidence plus controlled metadata corruptions. No patient-disjoint or cross-archive claim. Natural disagreements are not adjudicated errors. No automatic correction, raw records, features or model export."
+    }
   }
 }

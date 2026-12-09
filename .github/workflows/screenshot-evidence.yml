@@ -1,4 +1,4 @@
-name: Publish projection-inclusive research evidence captures
+name: Publish complete multimodal research evidence captures
 on:
   push:
     branches: ["portfolio/research-workbench"]

@@ -21,5 +21,17 @@ def test_snapshot_reconciles():
     assert sum(p["inventory"]["retained_images"].values())==400
     assert sum(p["inventory"]["retained_report_groups"].values())==200
     assert p["models"]["pixels_and_edges"]["test"]["accuracy"]==1.0
-    for k in ("metadata","similarity","annotation","capacity","projection"):
+    f=d["fusion"]["aggregate"]
+    assert f["image_archive"]["sha256"]==p["source"]["sha256"]
+    assert f["metadata_hashes"]==p["metadata_hashes"]
+    assert f["excluded_original_pilot_report_groups"]==200
+    assert sum(f["inventory"]["retained_images"].values())==600
+    assert sum(f["natural_observation_counts"].values())==120
+    cases=f["controlled_scenarios"]
+    assert all(r["cases"]==96 for r in cases.values())
+    assert cases["unchanged"]["fused_attention"]==0
+    for policy,expected in (("metadata",294),("image",192),("fused",384)):
+        assert sum(r[policy+"_attention"] for k,r in cases.items() if k!="unchanged")==expected
+    assert f["selected_threshold"]==.5 and f["accepted_coverage"]==1
+    for k in ("metadata","similarity","annotation","capacity","projection","fusion"):
         assert len(d[k]["source_commit"])==40 and d[k]["run_id"]>0

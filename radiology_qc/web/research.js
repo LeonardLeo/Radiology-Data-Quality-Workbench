@@ -33,6 +33,13 @@ async function start(){
   for(const [label,key,cls] of [["Aspect only","aspect_only","secondary-bar"],["Pixels and edges","pixels_and_edges",""],["Combined features","combined",""]])bar("projection-results",label,pr.models[key].test.accuracy,1,pct(pr.models[key].test.accuracy),cls);
   for(const [label,key] of [["Training","train"],["Validation","validation"],["Test","test"]])kv("projection-split",label,pr.inventory.retained_images[key]+" images / "+pr.inventory.retained_report_groups[key]+" reports");
   source("projection-run",d.projection.run_id);
+  const fusion=d.fusion.aggregate, cases=fusion.controlled_scenarios;
+  metrics("fusion-metrics",[["Additional images",number(fusion.inventory.decoded_selected)],["Held-out accuracy",pct(fusion.test_accuracy)],["Eligible control records",number(cases.unchanged.cases)]]);
+  const labels={unchanged:"Unchanged control",flipped_declaration:"Flipped declaration",corrupted_caption:"Corrupted caption",wrong_study_link:"Wrong study link",missing_declaration:"Missing declaration"};
+  for(const [key,label] of Object.entries(labels)){const r=cases[key],tr=el("tr");const th=el("th",label);th.scope="row";tr.append(th);for(const policy of ["metadata","image","fused"]){const cell=el("td",r[policy+"_attention"]+"/"+r.cases,policy==="fused"?"fusion-combined":"");tr.append(cell)}$("fusion-table").querySelector("tbody").append(tr)}
+  $("fusion-insight").textContent=cases.flipped_declaration.caption_supports_both+" of "+cases.flipped_declaration.cases+" flipped declarations were compatible with both views in the report caption. Combined evidence flagged all "+cases.flipped_declaration.fused_attention+".";
+  for(const [label,key,cls] of [["No observed conflict","no_observed_conflict","secondary-bar"],["Review conflict","review_conflict","warning-bar"]])bar("fusion-natural",label,fusion.natural_observation_counts[key]||0,fusion.inventory.retained_images.test,number(fusion.natural_observation_counts[key]||0),cls);
+  kv("fusion-policy","Selected threshold",fusion.selected_threshold.toFixed(2));kv("fusion-policy","Held-out coverage",pct(fusion.accepted_coverage));kv("fusion-policy","Held-out accepted accuracy",pct(fusion.accepted_accuracy));source("fusion-run",d.fusion.run_id);
   metrics("annotation-metrics",[["Margin test macro-F1",f1(a.final_test_macro_f1.margin.mean)],["Random test macro-F1",f1(a.final_test_macro_f1.random.mean)],["Margin wins",a.margin_wins+" / "+a.split_seeds.length]]);
   curve(a.validation_curve);source("annotation-run",d.annotation.run_id);
   metrics("scale-metrics",[["Decoded files",number(c.decoded)],["Possible pairs",number(c.possible_pairs)],["Full audit",c.full_audit_seconds.toFixed(3)+" s"]]);
