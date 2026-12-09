@@ -1,6 +1,6 @@
 {
-  "source_commit": "2df52c875c1855e449ddc4b4773167b327fd6fb7",
-  "workflow_run": "48273897795",
+  "source_commit": "1f9a714a20c85cb603db79ba483cf44a90a6b8b9",
+  "workflow_run": "48274390788",
   "source": "Generated geometric patterns only. Captured after passing Playwright checks.",
   "captures": [
     {
@@ -17,25 +17,25 @@
     },
     {
       "path": "report-technique.png",
-      "sha256": "bf1d83d1c0880ec262a11995b11c3a84e96db32f45e707c399f45cc8d203d07c",
+      "sha256": "a11008e722d26c7987cd5b20eff2012860c1c4e07b55ccafdf9f528391024b4f",
       "width": 1440,
       "height": 1476
     },
     {
       "path": "decision-record.png",
-      "sha256": "cee5752b356355fe8dd4eedcb2d06f055a9626ccb23cc9df1d22318ae5ebfa91",
+      "sha256": "25d23164b6ea7aa24588706aa075242afd6c1a8784e6eb9cf2340913ba4bc640",
       "width": 1440,
       "height": 1466
     },
     {
       "path": "station-390.png",
-      "sha256": "658027936f00328557a7dd44b3316cd5e2f45cf2fbb33ddd194313d1478c4a38",
+      "sha256": "10adf6c185da437f3fa5ec2156530401c9693b0e2961cf33476adf32d37ea521",
       "width": 390,
       "height": 3312
     },
     {
       "path": "station-1440.png",
-      "sha256": "b5f1b03c8463633d0a84f42336e77cd7b8907ef67643c634a63309655d0cd3bd",
+      "sha256": "39cb7cfdfdf4040ad11512b7881138bf905ee7fe751a19b07a32b5b14949a833",
       "width": 1440,
       "height": 1476
     }
