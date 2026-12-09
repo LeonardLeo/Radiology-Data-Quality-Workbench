@@ -1,4 +1,4 @@
-name: Publish synthetic browser evidence
+name: Publish verified synthetic browser evidence
 on:
   push:
     branches: ["portfolio/research-workbench"]

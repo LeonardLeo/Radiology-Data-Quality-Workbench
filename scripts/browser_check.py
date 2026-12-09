@@ -92,9 +92,17 @@ try:
         page.locator("#rule").select_option("exact_duplicate")
         assert page.locator("#note").input_value()=="Unsaved draft"
         page.locator("#rule").select_option("all")
+        page.locator("#rule").select_option("technique_view_mismatch")
+        page.set_viewport_size({"width":1440,"height":900})
+        assert page.locator(".canvas").bounding_box()["height"]<=421
+        page.locator("#rule").select_option("all")
         for width in (320,390,768,1440):
             page.set_viewport_size({"width":width,"height":900})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+            if width==390:
+                page.get_by_role("navigation",name="Review sections").get_by_text("Decision").click()
+                assert page.evaluate("location.hash")== "#adjudication"
+                page.evaluate("window.scrollTo(0,0)")
             page.screenshot(path=OUT/f"station-{width}.png",full_page=True)
         page.keyboard.press("Control+Home")
         page.locator(".skip").focus()

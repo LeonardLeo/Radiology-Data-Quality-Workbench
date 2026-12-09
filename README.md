@@ -27,6 +27,12 @@ Open http://127.0.0.1:8000. The demonstration generates abstract geometric image
 
 Display normalisation is a research preview, not a diagnostic rendering or a substitute for DICOM windowing. Similarity and image statistics are screening heuristics, not proof of duplication, poor acquisition or pathology. Explicit report metadata checks do not infer radiological findings.
 
+## Review station
+
+![Synthetic duplicate inspection](docs/screenshots/duplicate-inspection.png)
+
+[Partition overlap](docs/screenshots/partition-overlap.png) · [Report technique](docs/screenshots/report-technique.png) · [Mobile review](docs/screenshots/station-390.png) · [Capture provenance](docs/screenshots/manifest.json)
+
 ## Validation
 
 ```sh
@@ -56,3 +62,9 @@ python -m radiology_qc.ml_experiment
 ```
 
 The first experiment varies a perceptual distance threshold on source-disjoint geometric image populations. The second compares a BuildML classifier using four image-pair features with a hash-only baseline. Both are synthetic experiments; they do not validate clinical image duplication or diagnose image findings. See [validation protocol](docs/validation-protocol.md).
+
+## Public-data experiments
+
+The source-locked Indiana subset contains 55 distinct grayscale radiographs. The larger public Open-i metadata reconciliation links 7,460 images to reports and independent frontal/lateral reference labels. Aggregate results, caveats and source hashes are in [public research](docs/public-research.md).
+
+The public reference labels do not independently differentiate AP from PA.

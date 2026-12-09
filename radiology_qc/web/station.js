@@ -14,7 +14,7 @@ const el = (tag, text, cls) => {
 const clear = node => node.replaceChildren();
 function kv(parent, key, value) {
   const row = el("div");
-  row.append(el("dt", key), el("dd", typeof value === "object" ? JSON.stringify(value) : value));
+  row.append(el("dt", key), el("dd", Array.isArray(value) ? value.join(" / ") : typeof value === "object" ? JSON.stringify(value) : typeof value === "boolean" ? (value ? "Yes" : "No") : value));
   parent.append(row);
 }
 const words = s => s.replaceAll("_", " ");
@@ -138,7 +138,8 @@ $("review-form").addEventListener("submit",async e=>{
     const result=await r.json();
     if(r.status===409){drafts.delete(f);await refresh();render();throw Error("A newer decision exists. Your unsaved note: "+payload.note+" — review the latest revision before saving.");}
     if(!r.ok)throw Error(result.error||"Save failed");
-    drafts.delete(f);await refresh();render();$("feedback").textContent="Decision saved · revision "+result.revision;
+    const reviewed=data.findings.find(x=>x.id===f)?.records.join(" / ");
+    drafts.delete(f);await refresh();render();$("feedback").textContent="Decision saved · "+reviewed+" · revision "+result.revision;
   }catch(error){$("feedback").textContent=error.message;}
   finally{saving=false;$("next-pending").disabled=!data.findings.some(x=>disposition(x)==="pending");$("save").disabled=!selected;for(const control of $("review-form").querySelectorAll("input,textarea"))control.disabled=!selected;}
 });

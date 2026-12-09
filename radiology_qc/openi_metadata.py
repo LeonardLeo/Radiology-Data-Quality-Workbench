@@ -57,12 +57,17 @@ def read_report(raw):
     if len(raw)>MAX_REPORT or b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():
         raise ValueError("Untrusted XML declaration or size")
     root=ET.fromstring(raw)
-    sections=defaultdict(list); ids=set();title=[]
+    sections=defaultdict(list); ids=set();title=[]; caption_sets=[]
     for item in root.iter():
         name=local_name(item.tag)
         if name=="parentimage":
             ident=image_id(item.attrib.get("id",""))
             if ident:ids.add(ident)
+            for child in item:
+                if local_name(child.tag)=="caption":
+                    caption=" ".join("".join(child.itertext()).split())
+                    cv=extract_views("EXAM: "+caption)
+                    if cv:caption_sets.append(cv)
         if name=="abstracttext":
             label=item.attrib.get("Label","").upper()
             body=" ".join("".join(item.itertext()).split())
@@ -72,7 +77,8 @@ def read_report(raw):
     text="\n".join([f"EXAM: {v}" for v in title]+
         [f"{k}: {v}" for k,values in sections.items() if k in {"TECHNIQUE","EXAM","EXAMINATION","PROCEDURE"} for v in values])
     views=extract_views(text)
-    return {"images":ids,"sections":set(sections),"views":views}
+    caption_views=caption_sets[0] if caption_sets and all(x==caption_sets[0] for x in caption_sets) else ()
+    return {"images":ids,"sections":set(sections),"views":views,"caption_views":caption_views}
 
 def read_reports(blob):
     if blob[:2]!=b"\x1f\x8b":raise ValueError("Not a gzip report archive")
@@ -105,6 +111,15 @@ def reconcile(front,lateral,reports):
         counts["reports_without_findings"]+="FINDINGS" not in r["sections"]
         counts["reports_without_impression"]+="IMPRESSION" not in r["sections"]
         counts["reports_with_explicit_view"]+=bool(r["views"])
+        cv=r.get("caption_views",())
+        counts["reports_with_consistent_explicit_caption_views"]+=bool(cv)
+        if cv and ids and ids<=labels.keys():
+            counts["comparable_caption_view_sets"]+=1
+            declared={"FRONTAL" if x in {"AP","PA","FRONTAL"} else "LATERAL" for x in cv}
+            actual={labels[x] for x in ids}
+            if declared==actual:counts["exact_caption_view_set_agreement"]+=1
+            elif declared&actual:counts["partial_caption_view_set_agreement"]+=1
+            else:counts["disjoint_caption_view_sets"]+=1
         if r["views"] and ids and ids<=labels.keys():
             counts["comparable_report_view_sets"]+=1
             declared={"FRONTAL" if x in {"AP","PA","FRONTAL"} else "LATERAL" for x in r["views"]}

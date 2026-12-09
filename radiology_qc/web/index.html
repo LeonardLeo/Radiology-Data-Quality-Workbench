@@ -22,8 +22,9 @@
   <div class="review-counts" id="review-counts"></div>
   <button type="button" id="next-pending" class="secondary">Next awaiting review</button>
 </section>
+<nav class="mobile-jump" aria-label="Review sections"><a href="#triage">Queue</a><a href="#inspection">Evidence</a><a href="#adjudication">Decision</a></nav>
 <div class="workbench">
-  <aside class="queue" aria-labelledby="queue-title">
+  <aside id="triage" tabindex="-1" class="queue" aria-labelledby="queue-title">
     <div class="panel-head"><div><p class="eyebrow">01 / Triage</p><h2 id="queue-title">Review queue</h2></div><span id="queue-count" class="count"></span></div>
     <div class="filters">
       <label for="search">Find a record or rule</label><input id="search" type="search" placeholder="e.g. R-012 or duplicate">
@@ -42,7 +43,7 @@
     <p class="viewer-note">Abstract geometric test patterns. Display transforms do not alter source files. Not for clinical interpretation.</p>
     <section class="evidence-block" aria-labelledby="feature-title"><h3 id="feature-title">Decoded file properties</h3><div id="features" class="feature-grid"></div></section>
   </section>
-  <aside class="decision" aria-labelledby="decision-title">
+  <aside id="adjudication" tabindex="-1" class="decision" aria-labelledby="decision-title">
     <div class="panel-head"><div><p class="eyebrow">03 / Adjudication</p><h2 id="decision-title">Decision record</h2></div></div>
     <div class="evidence-block"><h3>Rule evidence</h3><dl id="evidence" class="kv"></dl><p id="rule-note" class="rule-note"></p></div>
     <form id="review-form">
