@@ -46,7 +46,9 @@ try:
         page.screenshot(path=OUT/"duplicate-inspection.png",full_page=True)
         page.get_by_label("Confirm flag").check()
         page.locator("#note").fill("Synthetic exact byte match reviewed.")
-        page.get_by_role("button",name="Save decision").click()
+        with page.expect_response(lambda r: "/api/decisions/" in r.url and r.request.method=="POST") as saved:
+            page.get_by_role("button",name="Save decision").click()
+        assert saved.value.status==200, saved.value.json()
         page.get_by_text("Decision saved",exact=False).wait_for()
         page.reload()
         page.locator(".queue-item").first.wait_for()

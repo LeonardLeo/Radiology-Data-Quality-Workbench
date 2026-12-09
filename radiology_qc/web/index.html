@@ -41,7 +41,7 @@
     <form id="review-form">
       <h3>Review finding</h3>
       <fieldset><legend>Disposition</legend><label class="choice"><input type="radio" name="decision" value="confirmed" required> Confirm flag</label><label class="choice"><input type="radio" name="decision" value="dismissed"> Dismiss flag</label><label class="choice"><input type="radio" name="decision" value="defer"> Defer review</label></fieldset>
-      <label for="note">Evidence note <span class="required">*</span></label><textarea id="note" maxlength="500" required rows="5" placeholder="What supports your decision?"></textarea>
+      <label for="note">Evidence note <span class="required">*</span></label><textarea id="note" name="note" maxlength="500" required rows="5" placeholder="What supports your decision?"></textarea>
       <button type="submit" id="save" class="primary">Save decision</button>
       <p id="feedback" role="status" class="feedback"></p>
       <p class="small">Each save adds a revision. Existing decisions are never overwritten.</p>

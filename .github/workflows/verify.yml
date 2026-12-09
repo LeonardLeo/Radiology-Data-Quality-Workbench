@@ -19,10 +19,10 @@ jobs:
       - run: python -m pytest -q
       - run: python -m radiology_qc.demo
       - run: python -m radiology_qc.public_probe
-      - run: python -m playwright install --with-deps chromium
-      - run: python scripts/browser_check.py
       - run: python -m radiology_qc.calibrate
       - run: python -m radiology_qc.nlm_probe --allow-public-research-download
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/browser_check.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

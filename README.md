@@ -45,3 +45,13 @@ python -m radiology_qc.local_audit /path/to/collection --confirm-local-authorisa
 This prints aggregate counts only. Do not submit patient data, MIMIC records or review notes to this repository or external services. The local audit accepts at most 500 records per invocation; large-corpus indexing and credentialed dataset adapters are future work.
 
 [Scope, validation gates and data sources](docs/PROJECT_PLAN.md)
+
+## Similarity experiments
+
+```sh
+python -m radiology_qc.calibrate
+python -m pip install -r requirements-ml.txt
+python -m radiology_qc.ml_experiment
+```
+
+The first experiment varies a perceptual distance threshold on source-disjoint geometric image populations. The second compares a BuildML classifier using four image-pair features with a hash-only baseline. Both are synthetic experiments; they do not validate clinical image duplication or diagnose image findings. See [validation protocol](docs/validation-protocol.md).
