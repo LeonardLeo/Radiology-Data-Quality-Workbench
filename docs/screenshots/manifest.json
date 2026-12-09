@@ -1,55 +1,55 @@
 {
-  "source_commit": "bf7fad8d3f14e70f932cc6dbc6a067f06a5baddb",
-  "workflow_run": "48277154204",
+  "source_commit": "1dc836bc22d9f32b1d0176214e37e833ee2e21ba",
+  "workflow_run": "48277784714",
   "source": "Synthetic review station and frozen public aggregate research evidence. Captured after passing Playwright checks.",
   "captures": [
     {
       "path": "duplicate-inspection.png",
-      "sha256": "0ac7b561a684fe0ed9f46926d142c38e6b8e0beeab522767181425781f70f7bc",
+      "sha256": "5c7b6277f9494362158a97f3f04a142fdf617b2f3a3f2464a01692afcfda9df6",
       "width": 1440,
-      "height": 1581
+      "height": 1615
     },
     {
       "path": "partition-overlap.png",
-      "sha256": "fd4ef90a448ca0a89e3db8f61c0351baf2948a66df015c3463ec18c87ed9dfe9",
+      "sha256": "315fb57c4989a3188cc871a5b2da55146ce2f0c8937d93d057c21233c111a75d",
       "width": 1440,
-      "height": 1584
+      "height": 1618
     },
     {
       "path": "report-technique.png",
-      "sha256": "8e032a05f11350693858d42ab8f6c76cc87a7670dd798bfe10d35af450371b7b",
+      "sha256": "aedc151a6ef6c92b845c3383d5b46a14aad9d439ce1ce8aab5b9e0b289723346",
       "width": 1440,
-      "height": 1591
+      "height": 1625
     },
     {
       "path": "decision-record.png",
-      "sha256": "a5bf3c0ab791da6acb0e6cf39180b3612fbf153e5a5ecd1a7ee4cab172041893",
+      "sha256": "24b1c766105023723d8934bf0773ee9390e8aa4827ca7ead0d52d414a5e430c6",
       "width": 1440,
-      "height": 1581
+      "height": 1615
     },
     {
       "path": "station-390.png",
-      "sha256": "31ddd336c916bdf874ab7740db0efa3e177e3ad616dbd2c47b23f6e33d87fdb6",
+      "sha256": "603304d2e36a1d8fb492102cd6be7021c0850f7fb607ef2d9e0d601ad21b5dde",
       "width": 390,
-      "height": 3466
+      "height": 3520
     },
     {
       "path": "station-1440.png",
-      "sha256": "4ed47b5b4575171112bb1101086b70701b48e311468595c71dcc029378d7c960",
+      "sha256": "7e82501b6d1a8435f73a4fd5c21746420c46761079bc834ead6c814a5bcc2299",
       "width": 1440,
-      "height": 1591
+      "height": 1625
     },
     {
       "path": "research-1440.png",
-      "sha256": "a86d9f75d16056ff065de6cb140ce832f2ea9a2ed3d4a3900345594afb3d3ff7",
+      "sha256": "420b9c635932fb570f818c29b7e68d4e7aba458449fac3e03c727a7ce71ce8fd",
       "width": 1440,
-      "height": 2836
+      "height": 3407
     },
     {
       "path": "research-390.png",
-      "sha256": "14ef8984ab36958d2c1d8c72d06d0b941518701a5ffc0b84d74beab8131866f7",
+      "sha256": "ccd21d52ff31af3b95d7a3d63a3737efa8848196698308c306a8386e598ad652",
       "width": 390,
-      "height": 3953
+      "height": 4959
     }
   ]
 }
