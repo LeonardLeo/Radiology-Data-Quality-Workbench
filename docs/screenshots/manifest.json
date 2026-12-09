@@ -1,0 +1,55 @@
+{
+  "source_commit": "623c5734469d7908bfb9703aaa36836f4397a1c7",
+  "workflow_run": "48281857800",
+  "source": "Synthetic review station and frozen public aggregate research evidence. Captured after passing Playwright checks.",
+  "captures": [
+    {
+      "path": "duplicate-inspection.png",
+      "sha256": "31b78d1990eabc4ef039222d3cd202a055dd2ae973599efd2d75283ab93761ae",
+      "width": 1440,
+      "height": 1615
+    },
+    {
+      "path": "partition-overlap.png",
+      "sha256": "afc14b47f05972e1a49f72905300f378e82deb33430d8560a0a11954f9cb1d6b",
+      "width": 1440,
+      "height": 1618
+    },
+    {
+      "path": "report-technique.png",
+      "sha256": "14a38a69740eb0ac696146d8c30f5ccdcee9badae9d02dd3bd47fbbaec107600",
+      "width": 1440,
+      "height": 1625
+    },
+    {
+      "path": "decision-record.png",
+      "sha256": "b42141062e605e8017b9ea9361f6c3eee00f0d3d3b2cec4e338da43bbd340fc1",
+      "width": 1440,
+      "height": 1615
+    },
+    {
+      "path": "station-390.png",
+      "sha256": "c414cffb3b16641123b38f717b1d128a11f50dd647f0c3b9b219a109007bbbc2",
+      "width": 390,
+      "height": 3520
+    },
+    {
+      "path": "station-1440.png",
+      "sha256": "74ec7a12e5a7547100e952f0b51c8cf15d0116599cdfaa1c2cfcbd6f13e3d25f",
+      "width": 1440,
+      "height": 1625
+    },
+    {
+      "path": "research-1440.png",
+      "sha256": "2829749635635caa3bee3a562e0de0693dba4b492300f9dff904ed6f897e9e20",
+      "width": 1440,
+      "height": 4432
+    },
+    {
+      "path": "research-390.png",
+      "sha256": "8f6616b80390ff9b1c721b59d177dd5c048b28a1f77201a6364118419bfa655f",
+      "width": 390,
+      "height": 6504
+    }
+  ]
+}

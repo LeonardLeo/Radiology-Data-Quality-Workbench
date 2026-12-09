@@ -1,0 +1,24 @@
+name: Public radiograph technical probe
+on:
+  push:
+    branches: ["portfolio/**", main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -r requirements.txt
+      - run: python -m radiology_qc.nlm_probe --allow-public-research-download --strict
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-image-aggregate
+          path: runs/nlm-summary.json
+          if-no-files-found: error

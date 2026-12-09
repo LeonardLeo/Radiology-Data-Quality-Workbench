@@ -1,0 +1,20 @@
+name: Optional ML research contracts
+on:
+  push:
+    branches: ["portfolio/**", main]
+    paths: ["radiology_qc/fusion_study.py", "radiology_qc/projection_pilot.py", "radiology_qc/consistency.py", "tests_ml/**", "requirements*.txt", ".github/workflows/ml-contracts.yml"]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  ml:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -r requirements-dev.txt -r requirements-ml.txt
+      - run: python -m pytest -q tests_ml

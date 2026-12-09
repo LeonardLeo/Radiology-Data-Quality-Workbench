@@ -1,0 +1,33 @@
+name: Research workbench verification
+on:
+  push:
+    branches: ["portfolio/**", main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - run: python -m radiology_qc.demo
+      - run: python -m radiology_qc.public_probe
+      - run: python -m radiology_qc.calibrate
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/browser_check.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-verification
+          path: |
+            runs/demo/evaluation.json
+            runs/calibration.json
+            runs/screenshots/
+          if-no-files-found: warn

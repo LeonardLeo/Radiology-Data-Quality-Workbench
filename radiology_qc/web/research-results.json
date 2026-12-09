@@ -1,0 +1,585 @@
+{
+  "version": 1,
+  "as_of": "2026-12-09",
+  "scope": "Frozen aggregate research evidence. The review station uses synthetic fixtures only; research experiments are not clinical validation.",
+  "metadata": {
+    "run_id": 48274390797,
+    "source_commit": "1f9a714a20c85cb603db79ba483cf44a90a6b8b9",
+    "aggregate": {
+      "sources": {
+        "FRONTAL": {
+          "status": "ok",
+          "url": "https://data.lhncbc.nlm.nih.gov/public/chest-xray/frontal_final.csv",
+          "sha256": "1c28b124fe344f500bc53c9b6e01de035de589f7dce745cdd28897b9c8b30c62",
+          "bytes": 69713,
+          "rows_with_identifiers": 3863,
+          "distinct_ids": 3863,
+          "duplicate_rows": 0,
+          "ambiguous_rows": 0
+        },
+        "LATERAL": {
+          "status": "ok",
+          "url": "https://data.lhncbc.nlm.nih.gov/public/chest-xray/lateral_final.csv",
+          "sha256": "8b8a686280fda5a545ce776a697023d539deacb532db56c779e6c4171e1c9659",
+          "bytes": 66541,
+          "rows_with_identifiers": 3688,
+          "distinct_ids": 3688,
+          "duplicate_rows": 0,
+          "ambiguous_rows": 0
+        },
+        "reports": {
+          "status": "ok",
+          "url": "https://openi.nlm.nih.gov/imgs/collections/NLMCXR_reports.tgz",
+          "sha256": "8fb6de7eec73d8c3665067ad4bb003ccd57f971ae316d2642e1627ac7268667a",
+          "bytes": 1112632,
+          "parsed": 3955,
+          "unparsed": 0,
+          "archive_members": 3956
+        }
+      },
+      "reconciliation": {
+        "comparable_caption_view_sets": 3296,
+        "contradictory_label_ids": 4,
+        "disjoint_caption_view_sets": 11,
+        "exact_caption_view_set_agreement": 2715,
+        "images_with_multiple_report_links": 0,
+        "labelled_distinct_images": 7543,
+        "labelled_without_report_link": 83,
+        "linked_distinct_images": 7468,
+        "partial_caption_view_set_agreement": 570,
+        "report_linked_without_label": 8,
+        "reports": 3955,
+        "reports_with_consistent_explicit_caption_views": 3302,
+        "reports_with_explicit_view": 0,
+        "reports_without_findings": 530,
+        "reports_without_image_link": 105,
+        "reports_without_impression": 34,
+        "unique_labelled_report_links": 7460
+      }
+    }
+  },
+  "similarity": {
+    "run_id": 48271821088,
+    "source_commit": "69e4c9bf7a7a1ba1e392aec8c780ee6b10d6268e",
+    "aggregate": {
+      "archive_sha256": "ebbeb9b01077839f2aed2925260ec8bd17a95416afcacfca5b775923a478387e",
+      "inventory": {
+        "image_modes": {
+          "L": 55
+        },
+        "suffix_counts": {
+          ".png": 110
+        },
+        "distinct_display_images": 55,
+        "excluded_identical_displays": 0,
+        "archive_sidecars": 55,
+        "invalid_image_members": 0
+      },
+      "source_split_counts": [
+        33,
+        11,
+        11
+      ],
+      "pair_counts": [
+        759,
+        132,
+        132
+      ],
+      "buildml_test": {
+        "accuracy": 0.9772727272727273,
+        "balanced_accuracy": 0.9779220779220779,
+        "precision_weighted": 0.9774436090225562,
+        "recall_weighted": 0.9772727272727273,
+        "f1_weighted": 0.9773008302420065,
+        "f1_macro": 0.976682564917859,
+        "log_loss": 0.06120500621189466,
+        "roc_auc": 0.9981109799291618,
+        "average_precision": 0.9986468781206794
+      },
+      "hash_test": {
+        "pairs": 132,
+        "positive_pairs": 77,
+        "comparison_pairs": 55,
+        "precision": 0.974025974025974,
+        "recall": 0.974025974025974,
+        "f1": 0.974025974025974,
+        "confusion": [
+          [
+            53,
+            2
+          ],
+          [
+            2,
+            75
+          ]
+        ],
+        "transform_recall": {
+          "blur": 1,
+          "brightness": 1,
+          "crop": 1,
+          "jpeg": 1,
+          "resize": 1,
+          "rotation": 1,
+          "shift": 0.8181818181818182
+        }
+      },
+      "fixed_threshold_8_test": {
+        "pairs": 132,
+        "positive_pairs": 77,
+        "comparison_pairs": 55,
+        "precision": 1,
+        "recall": 0.5714285714285714,
+        "f1": 0.7272727272727273,
+        "confusion": [
+          [
+            55,
+            0
+          ],
+          [
+            33,
+            44
+          ]
+        ],
+        "transform_recall": {
+          "blur": 1,
+          "brightness": 1,
+          "crop": 0,
+          "jpeg": 1,
+          "resize": 1,
+          "rotation": 0,
+          "shift": 0
+        }
+      },
+      "fixed_threshold_16_test": {
+        "pairs": 132,
+        "positive_pairs": 77,
+        "comparison_pairs": 55,
+        "precision": 1,
+        "recall": 0.6883116883116883,
+        "f1": 0.8153846153846154,
+        "confusion": [
+          [
+            55,
+            0
+          ],
+          [
+            24,
+            53
+          ]
+        ],
+        "transform_recall": {
+          "blur": 1,
+          "brightness": 1,
+          "crop": 0.18181818181818182,
+          "jpeg": 1,
+          "resize": 1,
+          "rotation": 0.6363636363636364,
+          "shift": 0
+        }
+      },
+      "selected_hash_threshold": 29,
+      "limitations": "Source-image-disjoint, not verified patient-disjoint. Different images are presumed comparison negatives, not adjudicated. Controlled transforms do not represent clinical acquisition errors. Only frontal contrast-enhanced images."
+    }
+  },
+  "annotation": {
+    "run_id": 48276081658,
+    "source_commit": "2da89185795af86166fadcca9b3679c5c7570062",
+    "aggregate": {
+      "source_archive_sha256": "ebbeb9b01077839f2aed2925260ec8bd17a95416afcacfca5b775923a478387e",
+      "split_seeds": [
+        17,
+        31,
+        53,
+        79,
+        101
+      ],
+      "initial_labels": 8,
+      "additional_label_budget": 48,
+      "batch_size": 8,
+      "validation_curve": [
+        {
+          "additional_labels": 0,
+          "total_labels": 8,
+          "margin": {
+            "mean": 0.8874532253397842,
+            "min": 0.8635110294117647,
+            "max": 0.9158504781222834
+          },
+          "random": {
+            "mean": 0.8874532253397842,
+            "min": 0.8635110294117647,
+            "max": 0.9158504781222834
+          }
+        },
+        {
+          "additional_labels": 8,
+          "total_labels": 16,
+          "margin": {
+            "mean": 0.9194880134240628,
+            "min": 0.8777777777777778,
+            "max": 0.9455926514750044
+          },
+          "random": {
+            "mean": 0.9216687304794654,
+            "min": 0.8935483870967742,
+            "max": 0.9384902143522833
+          }
+        },
+        {
+          "additional_labels": 16,
+          "total_labels": 24,
+          "margin": {
+            "mean": 0.9213475957805214,
+            "min": 0.8848770277341707,
+            "max": 0.9373219373219372
+          },
+          "random": {
+            "mean": 0.9053699559779105,
+            "min": 0.886043165467626,
+            "max": 0.9158504781222834
+          }
+        },
+        {
+          "additional_labels": 24,
+          "total_labels": 32,
+          "margin": {
+            "mean": 0.9438393587409795,
+            "min": 0.9216524216524217,
+            "max": 0.9613198148039619
+          },
+          "random": {
+            "mean": 0.9169455958151689,
+            "min": 0.908566151004387,
+            "max": 0.9231127679403541
+          }
+        },
+        {
+          "additional_labels": 32,
+          "total_labels": 40,
+          "margin": {
+            "mean": 0.9378448285707778,
+            "min": 0.9069548872180451,
+            "max": 0.9613198148039619
+          },
+          "random": {
+            "mean": 0.9232722691067954,
+            "min": 0.908566151004387,
+            "max": 0.9309262166405023
+          }
+        },
+        {
+          "additional_labels": 40,
+          "total_labels": 48,
+          "margin": {
+            "mean": 0.9395425952913943,
+            "min": 0.9231127679403541,
+            "max": 0.9689849624060151
+          },
+          "random": {
+            "mean": 0.9263969144821115,
+            "min": 0.9155764870050584,
+            "max": 0.9384902143522833
+          }
+        },
+        {
+          "additional_labels": 48,
+          "total_labels": 56,
+          "margin": {
+            "mean": 0.9411911384706608,
+            "min": 0.9155764870050584,
+            "max": 0.9689849624060151
+          },
+          "random": {
+            "mean": 0.9141772590643142,
+            "min": 0.9005505650536076,
+            "max": 0.9300476947535772
+          }
+        }
+      ],
+      "final_test_macro_f1": {
+        "margin": {
+          "mean": 0.9519696038603673,
+          "min": 0.9384902143522833,
+          "max": 0.9844924812030075
+        },
+        "random": {
+          "mean": 0.9325741434027994,
+          "min": 0.9008264462809917,
+          "max": 0.9538676607642125
+        }
+      },
+      "paired_final_test_difference": {
+        "mean": 0.01939546045756786,
+        "min": -0.007585070153115048,
+        "max": 0.04417027971460319
+      },
+      "margin_wins": 4,
+      "ties": 0,
+      "random_wins": 1,
+      "scope": "Simulated same-source versus different-image labels on real frontal radiographs. Source-image disjoint per split, not verified patient-disjoint. Pair rows and repeated splits are dependent; ranges are descriptive, not confidence intervals. Initial balanced seeds use oracle labels. No human time-saving or clinical effectiveness claim."
+    }
+  },
+  "capacity": {
+    "run_id": 48276436360,
+    "source_commit": "dac1f9a264a2249cd2963d36e6cbc305f9e3172f",
+    "aggregate": {
+      "records": 2000,
+      "decoded": 2000,
+      "possible_pairs": 1999000,
+      "findings": {
+        "exact_duplicate": 1,
+        "partition_overlap": 1
+      },
+      "injected_pair_matched": true,
+      "exhaustive_oracle_match": true,
+      "full_audit_seconds": 2.165,
+      "brute_force_seconds": 1.276,
+      "vectorised_search_seconds": 0.147,
+      "scope": "Generated 128x128 grayscale noise; timings are runner-specific, not large-radiograph throughput."
+    }
+  },
+  "projection": {
+    "run_id": 48274150203,
+    "source_commit": "02d2ae0feff5fe10173e71b81d0301d27263dee6",
+    "aggregate": {
+      "source": {
+        "url": "https://openi.nlm.nih.gov/imgs/collections/NLMCXR_png.tgz",
+        "bytes": 1360814128,
+        "sha256": "baf3abfe19ba5d58efe69002aed1e71aa2e6d5efb3238db9adcac210ad44bdf2"
+      },
+      "metadata_hashes": {
+        "FRONTAL": "1c28b124fe344f500bc53c9b6e01de035de589f7dce745cdd28897b9c8b30c62",
+        "LATERAL": "8b8a686280fda5a545ce776a697023d539deacb532db56c779e6c4171e1c9659",
+        "reports": "8fb6de7eec73d8c3665067ad4bb003ccd57f971ae316d2642e1627ac7268667a"
+      },
+      "eligible_paired_report_groups": 3387,
+      "inventory": {
+        "archive_members": 7472,
+        "image_modes": {
+          "RGB": 400
+        },
+        "selected_images": 400,
+        "decoded_selected": 400,
+        "excluded_report_groups": 0,
+        "retained_report_groups": {
+          "train": 120,
+          "validation": 40,
+          "test": 40
+        },
+        "retained_images": {
+          "train": 240,
+          "validation": 80,
+          "test": 80
+        }
+      },
+      "models": {
+        "aspect_only": {
+          "validation": {
+            "accuracy": 0.725,
+            "balanced_accuracy": 0.725,
+            "precision_weighted": 0.7472527472527473,
+            "recall_weighted": 0.725,
+            "f1_weighted": 0.7186700767263428,
+            "f1_macro": 0.7186700767263428,
+            "log_loss": 0.5051315563603261,
+            "roc_auc": 0.8146875,
+            "average_precision": 0.7633021004572577
+          },
+          "test": {
+            "accuracy": 0.775,
+            "balanced_accuracy": 0.775,
+            "precision_weighted": 0.7756892230576441,
+            "recall_weighted": 0.775,
+            "f1_weighted": 0.7748592870544091,
+            "f1_macro": 0.7748592870544091,
+            "log_loss": 0.48034618803146206,
+            "roc_auc": 0.829375,
+            "average_precision": 0.774490190393286
+          }
+        },
+        "pixels_and_edges": {
+          "validation": {
+            "accuracy": 1,
+            "balanced_accuracy": 1,
+            "precision_weighted": 1,
+            "recall_weighted": 1,
+            "f1_weighted": 1,
+            "f1_macro": 1,
+            "log_loss": 0.004383767992825286,
+            "roc_auc": 1,
+            "average_precision": 1
+          },
+          "test": {
+            "accuracy": 1,
+            "balanced_accuracy": 1,
+            "precision_weighted": 1,
+            "recall_weighted": 1,
+            "f1_weighted": 1,
+            "f1_macro": 1,
+            "log_loss": 0.01280490000228563,
+            "roc_auc": 1,
+            "average_precision": 1
+          }
+        },
+        "combined": {
+          "validation": {
+            "accuracy": 1,
+            "balanced_accuracy": 1,
+            "precision_weighted": 1,
+            "recall_weighted": 1,
+            "f1_weighted": 1,
+            "f1_macro": 1,
+            "log_loss": 0.003796318950196357,
+            "roc_auc": 1,
+            "average_precision": 1
+          },
+          "test": {
+            "accuracy": 1,
+            "balanced_accuracy": 1,
+            "precision_weighted": 1,
+            "recall_weighted": 1,
+            "f1_weighted": 1,
+            "f1_macro": 1,
+            "log_loss": 0.0118666681026008,
+            "roc_auc": 1,
+            "average_precision": 1
+          }
+        }
+      },
+      "scope": "Independent NLM frontal/lateral labels; report-group-disjoint, not verified patient-disjoint. Balanced paired-report subset. No AP/PA differentiation, clinical claims or raw data export."
+    }
+  },
+  "fusion": {
+    "run_id": 48278089349,
+    "source_commit": "caedfe2a0854f2b6e14dbfa379be2dd3e9c799e6",
+    "aggregate": {
+      "image_archive": {
+        "url": "https://openi.nlm.nih.gov/imgs/collections/NLMCXR_png.tgz",
+        "bytes": 1360814128,
+        "sha256": "baf3abfe19ba5d58efe69002aed1e71aa2e6d5efb3238db9adcac210ad44bdf2"
+      },
+      "metadata_hashes": {
+        "FRONTAL": "1c28b124fe344f500bc53c9b6e01de035de589f7dce745cdd28897b9c8b30c62",
+        "LATERAL": "8b8a686280fda5a545ce776a697023d539deacb532db56c779e6c4171e1c9659",
+        "reports": "8fb6de7eec73d8c3665067ad4bb003ccd57f971ae316d2642e1627ac7268667a"
+      },
+      "excluded_original_pilot_report_groups": 200,
+      "eligible_source_groups": 3387,
+      "inventory": {
+        "archive_members": 7472,
+        "image_modes": {
+          "RGB": 600
+        },
+        "selected_images": 600,
+        "decoded_selected": 600,
+        "excluded_report_groups": 0,
+        "retained_report_groups": {
+          "train": 180,
+          "validation": 60,
+          "test": 60
+        },
+        "retained_images": {
+          "train": 360,
+          "validation": 120,
+          "test": 120
+        }
+      },
+      "validation_threshold_candidates": [
+        {
+          "threshold": 0.5,
+          "coverage": 1,
+          "accepted_accuracy": 0.9916666666666667
+        },
+        {
+          "threshold": 0.6,
+          "coverage": 1,
+          "accepted_accuracy": 0.9916666666666667
+        },
+        {
+          "threshold": 0.7,
+          "coverage": 1,
+          "accepted_accuracy": 0.9916666666666667
+        },
+        {
+          "threshold": 0.8,
+          "coverage": 1,
+          "accepted_accuracy": 0.9916666666666667
+        },
+        {
+          "threshold": 0.85,
+          "coverage": 1,
+          "accepted_accuracy": 0.9916666666666667
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.9916666666666667,
+          "accepted_accuracy": 0.9915966386554622
+        },
+        {
+          "threshold": 0.95,
+          "coverage": 0.9666666666666667,
+          "accepted_accuracy": 1
+        },
+        {
+          "threshold": 0.97,
+          "coverage": 0.9666666666666667,
+          "accepted_accuracy": 1
+        },
+        {
+          "threshold": 0.99,
+          "coverage": 0.8916666666666667,
+          "accepted_accuracy": 1
+        }
+      ],
+      "selected_threshold": 0.5,
+      "test_accuracy": 0.9916666666666667,
+      "test_macro_f1": 0.9916660879227724,
+      "accepted_coverage": 1,
+      "accepted_accuracy": 0.9916666666666667,
+      "natural_observation_counts": {
+        "no_observed_conflict": 113,
+        "review_conflict": 7
+      },
+      "controlled_eligible_report_groups": 51,
+      "controlled_scenarios": {
+        "unchanged": {
+          "cases": 96,
+          "metadata_attention": 0,
+          "image_attention": 0,
+          "fused_attention": 0,
+          "fused_abstained": 0
+        },
+        "flipped_declaration": {
+          "cases": 96,
+          "metadata_attention": 6,
+          "image_attention": 96,
+          "fused_attention": 96,
+          "fused_abstained": 0,
+          "caption_supports_both": 90
+        },
+        "corrupted_caption": {
+          "cases": 96,
+          "metadata_attention": 96,
+          "image_attention": 0,
+          "fused_attention": 96,
+          "fused_abstained": 0
+        },
+        "wrong_study_link": {
+          "cases": 96,
+          "metadata_attention": 96,
+          "image_attention": 0,
+          "fused_attention": 96,
+          "fused_abstained": 0
+        },
+        "missing_declaration": {
+          "cases": 96,
+          "metadata_attention": 96,
+          "image_attention": 96,
+          "fused_attention": 96,
+          "fused_abstained": 0
+        }
+      },
+      "scope": "Fresh report groups relative to the first pilot. Independent sklearn pixel/edge logistic implementation. Real image/caption evidence plus controlled metadata corruptions. No patient-disjoint or cross-archive claim. Natural disagreements are not adjudicated errors. No automatic correction, raw records, features or model export."
+    }
+  }
+}
