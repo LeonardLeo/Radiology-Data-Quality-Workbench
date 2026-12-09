@@ -1,0 +1,27 @@
+name: Budget-matched real-image annotation research
+on:
+  push:
+    branches: ["portfolio/research-workbench"]
+    paths: ["radiology_qc/annotation_study.py", ".github/workflows/annotation-study.yml", "radiology_qc/public_similarity.py"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  annotation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -r requirements.txt -r requirements-ml.txt
+      - run: python -m radiology_qc.annotation_study
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: annotation-study-aggregates
+          path: runs/annotation-study.json
+          if-no-files-found: error
